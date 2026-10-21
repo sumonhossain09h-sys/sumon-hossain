@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <!-- Home Page -->
+  <url>
+    <loc>https://www.swapsnokutheir.com/</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&amp;fit=crop&amp;w=1200&amp;q=80</image:loc>
+      <image:title>Swapno Kutheir - Red Bati International</image:title>
+      <image:caption>১০০% এক্সপোর্ট কোয়ালিটির প্রিমিয়াম ফ্যাশন পোশাক</image:caption>
+    </image:image>
+  </url>
+  
+  <!-- Live Voice Stylist Studio -->
+  <url>
+    <loc>https://www.swapsnokutheir.com/#voice-stylist</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+
+  <!-- Virtual AI Trial Room -->
+  <url>
+    <loc>https://www.swapsnokutheir.com/trial</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Catalog Products -->
+  <url>
+    <loc>https://www.swapsnokutheir.com/#product-1</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&amp;fit=crop&amp;w=800&amp;q=80</image:loc>
+      <image:title>Premium Men's Chino Pants</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.swapsnokutheir.com/#product-2</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&amp;fit=crop&amp;w=800&amp;q=80</image:loc>
+      <image:title>Classic White T-Shirt</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.swapsnokutheir.com/#product-3</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&amp;fit=crop&amp;w=800&amp;q=80</image:loc>
+      <image:title>Trendy Women's Denim</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.swapsnokutheir.com/#product-4</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1519241047957-be31d7379a5d?auto=format&amp;fit=crop&amp;w=800&amp;q=80</image:loc>
+      <image:title>Kids Comfort Cotton Wear</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.swapsnokutheir.com/#product-5</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1551163943-3f6a855d1153?auto=format&amp;fit=crop&amp;w=800&amp;q=80</image:loc>
+      <image:title>Women's Casual Top</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.swapsnokutheir.com/#product-6</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&amp;fit=crop&amp;w=800&amp;q=80</image:loc>
+      <image:title>Men's Slim Fit Jeans</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.swapsnokutheir.com/#product-7</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&amp;fit=crop&amp;w=800&amp;q=80</image:loc>
+      <image:title>Graphic Printed T-Shirt</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.swapsnokutheir.com/#product-8</loc>
+    <lastmod>2026-09-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&amp;fit=crop&amp;w=800&amp;q=80</image:loc>
+      <image:title>Kids Party Wear Dress</image:title>
+    </image:image>
+  </url>
+</urlset>

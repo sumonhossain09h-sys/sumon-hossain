@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review and rating entity",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "number",
+          "description": "Numeric ID of the product being reviewed"
+        },
+        "productTitle": {
+          "type": "string",
+          "description": "Name or title of the product"
+        },
+        "userName": {
+          "type": "string",
+          "description": "Display name of the customer who wrote the review",
+          "maxLength": 120
+        },
+        "userEmail": {
+          "type": "string",
+          "description": "Email address of the reviewer"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Optional Firebase Auth UID of the reviewer"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Star rating from 1 to 5"
+        },
+        "title": {
+          "type": "string",
+          "description": "Review headline or title",
+          "maxLength": 150
+        },
+        "comment": {
+          "type": "string",
+          "description": "Detailed review comment text",
+          "maxLength": 2500
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO date string or formatted date string"
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Indicates if the review was made by a verified purchaser"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["approved", "pending", "rejected"],
+          "description": "Moderation status of the review"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Flag indicating if the review is featured on homepage or top of list"
+        },
+        "helpfulCount": {
+          "type": "number",
+          "description": "Number of users who found this review helpful"
+        },
+        "fitFeedback": {
+          "type": "string",
+          "enum": ["Too Small", "True to Size", "Too Large"],
+          "description": "Customer feedback on product sizing"
+        },
+        "qualityRating": {
+          "type": "number",
+          "description": "Rating for fabric and material quality (1-5)"
+        },
+        "deliveryRating": {
+          "type": "number",
+          "description": "Rating for shipping and delivery speed (1-5)"
+        }
+      },
+      "required": ["productId", "userName", "rating", "comment", "status", "date"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Customer user ID" },
+        "userEmail": { "type": "string", "description": "Customer email" },
+        "total": { "type": "string", "description": "Total order amount formatted" }
+      },
+      "required": ["total"]
+    },
+    "ReferralProfile": {
+      "title": "ReferralProfile",
+      "description": "Customer referral profile with referral code and rewards balance",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User UID or persistent customer ID" },
+        "userName": { "type": "string", "description": "Customer display name" },
+        "userEmail": { "type": "string", "description": "Customer email" },
+        "referralCode": { "type": "string", "description": "Unique referral code for sharing" },
+        "totalReferredCount": { "type": "number", "description": "Total successful referrals made" },
+        "totalRewardsEarned": { "type": "number", "description": "Total reward currency earned in BDT" },
+        "availableBalance": { "type": "number", "description": "Currently redeemable balance in BDT" },
+        "redeemedBalance": { "type": "number", "description": "Total rewards redeemed in BDT" },
+        "updatedAt": { "type": "string", "description": "Timestamp of last update" }
+      },
+      "required": ["userId", "referralCode", "availableBalance"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Log of a referral event where a new customer purchased using a referral code",
+      "type": "object",
+      "properties": {
+        "referralCode": { "type": "string", "description": "The referral code utilized" },
+        "referrerId": { "type": "string", "description": "UID of the referring customer" },
+        "referrerName": { "type": "string", "description": "Name of the referring customer" },
+        "referredUserName": { "type": "string", "description": "Name of the referred customer" },
+        "referredUserEmail": { "type": "string", "description": "Email of the referred customer" },
+        "orderId": { "type": "string", "description": "Associated order ID" },
+        "orderTotal": { "type": "number", "description": "Final order total in BDT" },
+        "discountApplied": { "type": "number", "description": "Discount amount received by referred customer in BDT" },
+        "rewardEarned": { "type": "number", "description": "Reward credit earned by referrer in BDT" },
+        "status": { "type": "string", "enum": ["completed", "pending", "cancelled"], "description": "Status of the referral" },
+        "date": { "type": "string", "description": "Date of the referral purchase" }
+      },
+      "required": ["referralCode", "referrerId", "orderTotal", "discountApplied", "rewardEarned", "status", "date"]
+    },
+    "RewardRedemption": {
+      "title": "RewardRedemption",
+      "description": "Log of a rewards redemption transaction",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the customer redeeming rewards" },
+        "userEmail": { "type": "string", "description": "Email of the customer" },
+        "amount": { "type": "number", "description": "Amount redeemed in BDT" },
+        "orderId": { "type": "string", "description": "Associated order ID if applied directly at checkout" },
+        "couponCode": { "type": "string", "description": "Generated coupon code if redeemed as a voucher" },
+        "status": { "type": "string", "enum": ["applied", "generated", "used"], "description": "Redemption status" },
+        "date": { "type": "string", "description": "Timestamp of redemption" }
+      },
+      "required": ["userId", "amount", "status", "date"]
+    },
+    "NotificationSubscription": {
+      "title": "NotificationSubscription",
+      "description": "Browser push notification subscription and user preference settings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User ID or anonymous browser client ID" },
+        "userEmail": { "type": "string", "description": "User email address if authenticated" },
+        "device": { "type": "string", "description": "User device or browser information" },
+        "permission": { "type": "string", "enum": ["granted", "denied", "default"], "description": "Notification permission state" },
+        "enabled": { "type": "boolean", "description": "Master switch for push notifications" },
+        "topics": {
+          "type": "object",
+          "properties": {
+            "newLaunches": { "type": "boolean", "description": "Alerts for new product drops & arrivals" },
+            "promotions": { "type": "boolean", "description": "Flash sales, discounts and coupon alerts" },
+            "orderUpdates": { "type": "boolean", "description": "Real-time order confirmations and delivery status" },
+            "priceAlerts": { "type": "boolean", "description": "Price drop and wishlist back-in-stock alerts" }
+          },
+          "required": ["newLaunches", "promotions", "orderUpdates"]
+        },
+        "updatedAt": { "type": "string", "description": "Timestamp of subscription update" }
+      },
+      "required": ["userId", "enabled", "permission", "topics", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Sent broadcast or transactional push notification record",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Notification title text", "maxLength": 150 },
+        "body": { "type": "string", "description": "Notification message body", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["new_launch", "sale", "order_status", "system"], "description": "Notification category" },
+        "targetUrl": { "type": "string", "description": "Relative URL path to navigate on click" },
+        "targetAudience": { "type": "string", "description": "Recipient group (all, subscribers, or specific userId)" },
+        "orderId": { "type": "string", "description": "Associated order ID for order status tracking" },
+        "productId": { "type": "number", "description": "Associated product ID for product announcements" },
+        "icon": { "type": "string", "description": "Icon type or asset URL" },
+        "readBy": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of userIds who marked this notification as read"
+        },
+        "createdAt": { "type": "string", "description": "ISO date string of creation" }
+      },
+      "required": ["title", "body", "type", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "Collection of customer product reviews and ratings"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Customer purchase orders"
+    },
+    "/referral_profiles/{profileId}": {
+      "schema": "ReferralProfile",
+      "description": "Customer referral accounts, balances and unique codes"
+    },
+    "/referrals/{referralId}": {
+      "schema": "Referral",
+      "description": "Completed referral events with discounts and reward earnings"
+    },
+    "/reward_redemptions/{redemptionId}": {
+      "schema": "RewardRedemption",
+      "description": "History of redeemed reward points and vouchers"
+    },
+    "/notification_subscriptions/{subId}": {
+      "schema": "NotificationSubscription",
+      "description": "Customer push notification preferences and subscriptions"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "AppNotification",
+      "description": "System push notifications, promotional broadcasts, and order status alerts"
+    }
+  }
+}

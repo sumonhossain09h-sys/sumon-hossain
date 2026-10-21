@@ -1,0 +1,137 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email != null && (
+          request.auth.token.email == 'swapnokutheir@gmail.com' ||
+          request.auth.token.email.matches('.*@swapnokutheir\\.com$')
+        ))
+      );
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['productId', 'userName', 'rating', 'comment', 'status', 'date']) &&
+        data.productId is number &&
+        data.userName is string && data.userName.size() > 0 && data.userName.size() <= 120 &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        data.comment is string && data.comment.size() > 0 && data.comment.size() <= 2500 &&
+        data.status is string && (data.status == 'approved' || data.status == 'pending' || data.status == 'rejected') &&
+        data.date is string && data.date.size() <= 32;
+    }
+
+    // Connection Health Test Doc
+    match /test/{docId} {
+      allow read: if true;
+    }
+
+    // Customer Product Reviews & Ratings
+    match /reviews/{reviewId} {
+      // Shoppers can read reviews publicly to see feedback and ratings
+      allow read: if true;
+
+      // Anyone (shoppers) can submit a review
+      allow create: if isValidId(reviewId);
+
+      // Admins can moderate/reply, authors can edit their own, or users can increment helpfulCount
+      allow update: if isValidId(reviewId) && (
+        isAdmin() ||
+        (isSignedIn() && existing().userId == request.auth.uid) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['helpfulCount'])
+      );
+
+      // Admins and authors can delete
+      allow delete: if isValidId(reviewId) && (
+        isAdmin() ||
+        (isSignedIn() && existing().userId == request.auth.uid)
+      );
+    }
+
+    // Orders Collection
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(orderId);
+      allow update, delete: if isAdmin();
+    }
+
+    // Referral Profiles
+    match /referral_profiles/{profileId} {
+      // Allow reading so customers can check their profile and shoppers can validate referral codes
+      allow read: if true;
+      // Users can create/update their profile or receive referral credits
+      allow create, update: if isValidId(profileId);
+      allow delete: if isAdmin();
+    }
+
+    // Referrals Log
+    match /referrals/{referralId} {
+      // Shoppers and referrers can read their own records, admins read all
+      allow read: if true;
+      allow create: if isValidId(referralId);
+      allow update, delete: if isAdmin();
+    }
+
+    // Reward Redemptions Log
+    match /reward_redemptions/{redemptionId} {
+      allow read: if true;
+      allow create: if isValidId(redemptionId);
+      allow update, delete: if isAdmin();
+    }
+
+    // Virtual Fitting Logs
+    match /virtual_fittings/{fittingId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(fittingId);
+      allow update, delete: if isAdmin();
+    }
+
+    // Newsletter Subscribers
+    match /newsletter_subscribers/{subscriberId} {
+      // Shoppers can subscribe (create), read their own status, and admins can manage list
+      allow read: if true;
+      allow create: if isValidId(subscriberId);
+      allow update, delete: if isAdmin();
+    }
+
+    // Push Notification Subscriptions & Preferences
+    match /notification_subscriptions/{subId} {
+      // Shoppers can read and update their notification preferences
+      allow read: if true;
+      allow create, update: if isValidId(subId);
+      allow delete: if isAdmin();
+    }
+
+    // In-App & Push Notifications (Broadcasts & Order Updates)
+    match /notifications/{notificationId} {
+      // Users can read active notifications; anyone can update read status (readBy)
+      allow read: if true;
+      allow create: if isValidId(notificationId);
+      allow update: if isValidId(notificationId);
+      allow delete: if isAdmin();
+    }
+  }
+}

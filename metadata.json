@@ -1,0 +1,11 @@
+{
+  "name": "Remix swapsnokutheir",
+  "description": "স্বপ্ন কুঠির (Swapno Kutheir) - Red Bati International. প্রিমিয়াম ফ্যাশন ই-কমার্স প্ল্যাটফর্ম উইথ হিউম্যানয়েড লাইভ ভয়েস স্টাইলিস্ট 'লাইসা', ভার্চুয়াল ট্রায়াল রুম, কাস্টমার রিভিউ ও রেটিংস, রেফারেল রিওয়ার্ডস এবং এক্সক্লুসিভ নিউজলেটার সাবস্ক্রিপশন ও লিড ইঞ্জিন।",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
