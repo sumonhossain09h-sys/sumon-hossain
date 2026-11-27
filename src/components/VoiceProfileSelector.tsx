@@ -56,7 +56,7 @@ export default function VoiceProfileSelector({ onProfileChanged, compact = false
     if (e) e.stopPropagation();
 
     if (!("speechSynthesis" in window)) {
-      alert("আপনার ব্রাউজারে স্পিচ সিন্থেসিস সমর্থিত নয়।");
+      console.warn("Speech synthesis is not supported in this browser.");
       return;
     }
 

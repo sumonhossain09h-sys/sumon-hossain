@@ -1,18 +1,64 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: #07080c;
+    color: #f4f4f5;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #f4f4f5;
+    background-color: #07080c;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: 0.005em;
+  }
+}
+
+.font-serif {
+  font-family: 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
+}
 
 @layer utilities {
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
+    height: 6px;
   }
   .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.02);
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.16);
     border-radius: 20px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: rgba(244, 63, 94, 0.45);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .graphic-border {
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .graphic-surface {
+    background: linear-gradient(145deg, rgba(20, 23, 34, 0.96) 0%, rgba(12, 14, 21, 0.98) 100%);
+  }
+
+  .graphic-text-gradient {
+    background: linear-gradient(135deg, #fde68a 0%, #f59e0b 45%, #fb7185 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 }
 
@@ -27,14 +73,14 @@
 }
 
 @keyframes gradient-pulse {
-  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.4; }
-  50% { transform: scale(1.15) rotate(12deg); opacity: 0.6; }
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.35; }
+  50% { transform: scale(1.12) rotate(8deg); opacity: 0.55; }
 }
 
 @keyframes hero-fade-in {
   0% {
     opacity: 0;
-    transform: translateY(20px) scale(0.99);
+    transform: translateY(16px) scale(0.99);
     filter: blur(4px);
   }
   100% {
@@ -44,28 +90,28 @@
   }
 }
 
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+@keyframes subtle-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 @keyframes haptic-pulse {
   0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(244, 63, 94, 0)); }
-  50% { transform: scale(1.06); filter: drop-shadow(0 0 16px rgba(244, 63, 94, 0.6)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 18px rgba(244, 63, 94, 0.55)); }
 }
 
 @keyframes haptic-thinking {
   0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.4)); }
-  50% { transform: scale(1.05); filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.8)); }
+  50% { transform: scale(1.05); filter: drop-shadow(0 0 22px rgba(245, 158, 11, 0.8)); }
 }
 
 @keyframes sonar-ring {
-  0% { transform: scale(0.95); opacity: 0.8; }
-  100% { transform: scale(1.6); opacity: 0; }
+  0% { transform: scale(0.95); opacity: 0.7; }
+  100% { transform: scale(1.55); opacity: 0; }
 }
 
 @keyframes eq-wave-1 {
-  0%, 100% { height: 18%; }
+  0%, 100% { height: 20%; }
   50% { height: 85%; }
 }
 
@@ -116,11 +162,11 @@
 }
 
 .animate-hero-fade {
-  animation: hero-fade-in 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: hero-fade-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0) 100%);
   background-size: 200% 100%;
   animation: subtle-shimmer 3s infinite;
 }

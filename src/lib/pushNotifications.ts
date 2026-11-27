@@ -103,7 +103,7 @@ export async function triggerNativeNotification(
   title: string,
   body: string,
   url: string = "/",
-  icon: string = "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=192&auto=format&fit=crop&q=80",
+  icon: string = "/assets/redbird-logo.jpg",
   tag: string = "swapnokutir-alert"
 ) {
   if (typeof window === "undefined" || !("Notification" in window)) return;

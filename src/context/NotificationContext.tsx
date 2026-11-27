@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import { CheckCircle2, X, Copy, Check, Sparkles } from "lucide-react";
 import { 
   AppNotification, 
   NotificationSubscription, 
@@ -116,6 +117,10 @@ interface NotificationContextType {
   notifyOrderStatusUpdate: (orderId: string, status: string) => Promise<void>;
   notifyNewProductLaunch: (productTitle: string, price: number | string, productId?: number) => Promise<void>;
   notifyOngoingSale: (saleTitle: string, discountText: string) => Promise<void>;
+  successToast: { title: string; message: string; couponCode?: string } | null;
+  showSuccessToast: (title: string, message: string, couponCode?: string) => void;
+  hideSuccessToast: () => void;
+  notifyNewsletterSubscribed: (email: string, couponCode?: string) => Promise<void>;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -218,7 +223,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       return;
     }
 
-    const defaultIcon = "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=192&auto=format&fit=crop&q=80";
+    const defaultIcon = "/assets/redbird-logo.jpg";
     const notificationPayload = {
       body: options.body,
       icon: options.icon || defaultIcon,
@@ -255,7 +260,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   // Request permission & subscribe
   const requestPermissionAndSubscribe = async (): Promise<boolean> => {
     if (!("Notification" in window)) {
-      alert("আপনার ব্রাউজারে ওয়েব পুশ নোটিফিকেশন সাপোর্ট করে না।");
+      showSuccessToast("বিজ্ঞপ্তি", "আপনার ব্রাউজারে ওয়েব পুশ নোটিফিকেশন সাপোর্ট করে না।");
       return false;
     }
 
@@ -545,6 +550,62 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     }, ...prev]);
   };
 
+  // 5. Newsletter Subscription Notification & Success Toast
+  const [successToast, setSuccessToast] = useState<{ title: string; message: string; couponCode?: string } | null>(null);
+  const [isToastCopied, setIsToastCopied] = useState(false);
+  const toastTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const showSuccessToast = useCallback((title: string, message: string, couponCode?: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setSuccessToast({ title, message, couponCode });
+    setIsToastCopied(false);
+    toastTimerRef.current = setTimeout(() => {
+      setSuccessToast(null);
+    }, 6000);
+  }, []);
+
+  const hideSuccessToast = useCallback(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setSuccessToast(null);
+  }, []);
+
+  const notifyNewsletterSubscribed = async (email: string, couponCode: string = "SWAPNO10") => {
+    playNotificationSound();
+
+    const title = "🎉 নিউজলেটার সাবস্ক্রিপশন সফল!";
+    const body = `স্বাগতম! ${email} সফলভাবে নিবন্ধিত হয়েছে। আপনার ১০% ওয়েলকাম কুপন কোড: ${couponCode}`;
+
+    showNativeNotification(title, {
+      body,
+      url: "/#products-section"
+    });
+
+    const notifData: Omit<AppNotification, "id" | "createdAt"> = {
+      title,
+      body,
+      type: "sale",
+      targetUrl: "/#products-section",
+      targetAudience: clientId
+    };
+
+    const notifId = await broadcastAppNotification(notifData);
+    setNotifications(prev => [{
+      ...notifData,
+      id: notifId,
+      createdAt: new Date().toISOString(),
+      readBy: []
+    }, ...prev]);
+
+    showSuccessToast(title, body, couponCode);
+  };
+
+  const copyToastCoupon = (code: string) => {
+    if (!code) return;
+    navigator.clipboard.writeText(code);
+    setIsToastCopied(true);
+    setTimeout(() => setIsToastCopied(false), 2500);
+  };
+
   return (
     <NotificationContext.Provider value={{
       isSupported,
@@ -567,9 +628,58 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       notifyOrderConfirmed,
       notifyOrderStatusUpdate,
       notifyNewProductLaunch,
-      notifyOngoingSale
+      notifyOngoingSale,
+      successToast,
+      showSuccessToast,
+      hideSuccessToast,
+      notifyNewsletterSubscribed
     }}>
       {children}
+
+      {/* Floating Global Success Toast from Notification Provider */}
+      {successToast && (
+        <div className="fixed bottom-6 right-6 z-50 max-w-sm sm:max-w-md bg-neutral-900/95 backdrop-blur-2xl text-white p-4 rounded-3xl shadow-2xl border border-purple-500/40 animate-in slide-in-from-bottom-5 duration-300">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white shrink-0 shadow-md">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between">
+                <h4 className="font-bold text-xs sm:text-sm text-white flex items-center gap-1.5">
+                  <span>{successToast.title}</span>
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-spin" />
+                </h4>
+                <button
+                  onClick={hideSuccessToast}
+                  className="text-neutral-400 hover:text-white p-1 rounded-lg text-xs"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-neutral-300 mt-1 leading-relaxed">
+                {successToast.message}
+              </p>
+              {successToast.couponCode && (
+                <div className="mt-2.5 flex items-center justify-between gap-2 p-2 rounded-xl bg-black/60 border border-purple-500/30">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] text-amber-400 font-bold uppercase tracking-wider">কুপন:</span>
+                    <span className="font-mono text-xs font-black text-white tracking-widest">
+                      {successToast.couponCode}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => copyToastCoupon(successToast.couponCode!)}
+                    className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold text-[10px] flex items-center gap-1 transition-colors"
+                  >
+                    {isToastCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    <span>{isToastCopied ? "কপি হয়েছে!" : "কপি"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </NotificationContext.Provider>
   );
 }

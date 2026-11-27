@@ -8,7 +8,7 @@ const PROMOS = [
     title: "Discover Your",
     highlight: "Signature Style",
     subtitle: "উচ্চমানের ফেব্রিক এবং ট্রেন্ডি ডিজাইনের এক্সপোর্ট কোয়ালিটি পোশাকের সেরা কালেকশন। স্বপ্ন কুঠিরের সাথে সাজুন আপনার স্বপ্নের মতো।",
-    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop",
+    image: "/assets/aistudio/Redbird_International_______________Fashion_Homepage_b0f771c4.png",
     colors: "from-red-950/90 via-purple-900/80 to-indigo-950/90",
     themeGlow: "rgba(225, 29, 72, 0.25)"
   },
@@ -18,7 +18,7 @@ const PROMOS = [
     title: "Summer Collection",
     highlight: "Upto 30% Off",
     subtitle: "এই গরমে প্রশান্তি পেতে আমাদের নতুন সুতির কালেকশন ট্রাই করুন। স্টাইল এবং আরামের এক অনন্য সমন্বয়।",
-    image: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=2564&auto=format&fit=crop",
+    image: "/assets/shopnokuthir-collection.webp",
     colors: "from-emerald-950/90 via-teal-900/80 to-cyan-950/90",
     themeGlow: "rgba(16, 185, 129, 0.25)"
   },
@@ -28,7 +28,7 @@ const PROMOS = [
     title: "Virtual Trial",
     highlight: "Experience Now",
     subtitle: "আপনার ছবি আপলোড করুন আর দেখুন কোন পোশাকটি আপনাকে সবচেয়ে বেশি মানায়। এআই দিয়ে স্মার্ট শপিং।",
-    image: "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?q=80&w=2564&auto=format&fit=crop",
+    image: "/assets/shopnokuthir-fashion-studio.png",
     colors: "from-indigo-950/90 via-fuchsia-900/80 to-rose-950/90",
     themeGlow: "rgba(99, 102, 241, 0.25)"
   }

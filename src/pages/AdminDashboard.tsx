@@ -168,7 +168,7 @@ export default function AdminDashboard() {
   // A to Z Controls State
   const [siteControls, setSiteControls] = useState({
     homepageTitle: "স্বপ্ন কুঠির • এক্সপোর্ট কোয়ালিটি লাইফস্টাইল",
-    primaryBanner: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1600&auto=format&fit=crop",
+    primaryBanner: "/assets/aistudio/Redbird_International_______________Fashion_Homepage_b0f771c4.png",
     discountPercent: 15,
     adsBannerText: "ঈদ ও পূজা স্পেশাল অফার: যেকোনো পণ্যে ১৫% ডিসকাউন্ট!",
     paymentGateways: { bkash: true, nagad: true, rocket: true, card: true, cod: true },

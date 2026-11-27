@@ -111,10 +111,10 @@ service cloud.firestore {
 
     // Newsletter Subscribers
     match /newsletter_subscribers/{subscriberId} {
-      // Shoppers can subscribe (create), read their own status, and admins can manage list
+      // Shoppers can subscribe (create/update), read their own status, and admins can manage list
       allow read: if true;
-      allow create: if isValidId(subscriberId);
-      allow update, delete: if isAdmin();
+      allow create, update: if isValidId(subscriberId);
+      allow delete: if isAdmin();
     }
 
     // Push Notification Subscriptions & Preferences
@@ -132,6 +132,25 @@ service cloud.firestore {
       allow create: if isValidId(notificationId);
       allow update: if isValidId(notificationId);
       allow delete: if isAdmin();
+    }
+
+    // Real-time Product Inventory Management
+    match /inventory/{inventoryId} {
+      // Shoppers can read stock status
+      allow read: if true;
+      // Allow checkout stock deduction and admin restocking
+      allow create, update: if isValidId(inventoryId);
+      allow delete: if isAdmin();
+    }
+
+    // Customer Wishlists
+    match /wishlists/{userId} {
+      allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Personalized Recommendation Profiles
+    match /recommendation_profiles/{userId} {
+      allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
     }
   }
 }

@@ -1,30 +1,69 @@
 <!doctype html>
-<html lang="bn">
+<html lang="bn" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Swapno Kutheir – ১০০% এক্সপোর্ট কোয়ালিটির ফ্যাশন ও এআই ভার্চুয়াল ট্রায়াল</title>
-    <meta name="description" content="স্বপ্ন কুঠির (Swapno Kutheir) - Red Bati International. প্রিমিয়াম মেনস চিনো প্যান্ট, কম্বড কটন টি-শার্ট ও উইমেন্স এক্সপোর্ট ফ্যাশন। লাইভ ভয়েস স্টাইলিস্ট 'লাইসা' ও এআই ভার্চুয়াল ট্রায়াল রুম।" />
-    <meta name="keywords" content="Swapno Kutheir, স্বপ্ন কুঠির, Red Bati International, export quality clothing Bangladesh, chino pants, mens jeans, stylish t-shirts, virtual trial room, AI live voice stylist, fashion ecommerce" />
+    <script>
+      (function() {
+        // Fix: "TypeError: Cannot set property fetch of #<Window> which has only a getter"
+        // In environments where Window.prototype.fetch or window.fetch is getter-only,
+        // provide a setter so browser extensions and interceptors can safely patch fetch.
+        try {
+          var originalFetch = window.fetch;
+          var activeFetch = typeof originalFetch === 'function' ? originalFetch.bind(window) : originalFetch;
+          Object.defineProperty(window, 'fetch', {
+            get: function() {
+              return activeFetch;
+            },
+            set: function(newFetch) {
+              activeFetch = newFetch;
+            },
+            configurable: true,
+            enumerable: true
+          });
+        } catch (_) {}
+
+        // Global error shield to prevent injected extension scripts from breaking the app
+        window.addEventListener('error', function(e) {
+          var filename = (e && e.filename) || '';
+          var message = (e && e.message) || '';
+          if (
+            filename.indexOf('chrome-extension://') !== -1 ||
+            message.indexOf('Cannot set property fetch') !== -1 ||
+            message.indexOf('requests.js') !== -1
+          ) {
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+            if (e.preventDefault) e.preventDefault();
+            return true;
+          }
+        }, true);
+      })();
+    </script>
+    <title>Redbird International × স্বপ্নকুঠির – প্রিমিয়াম ফ্যাশন ও এক্সপোর্ট কালেকশন</title>
+    <meta name="description" content="রেডবার্ড ইন্টারন্যাশনাল × স্বপ্নকুঠির – আন্তর্জাতিক মানের এক্সপোর্ট কোয়ালিটি পোশাক, মার্জিত ফেব্রিক, ভার্চুয়াল ট্রায়াল রুম ও হোম ডেলিভারি সুবিধা।" />
+    <meta name="keywords" content="Redbird International, স্বপ্নকুঠির, Shopnokuthir, Swapno Kutheir, export quality garments Bangladesh, chino pants, mens jeans, panjabi, virtual trial room, natural luxury fashion" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://www.swapsnokutheir.com/" />
     
-    <!-- OpenGraph Social Cards -->
+    <!-- Google Fonts for Natural International Luxury Aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Swapno Kutheir - Red Bati International" />
-    <meta property="og:title" content="Swapno Kutheir – ১০০% এক্সপোর্ট কোয়ালিটির ফ্যাশন ও এআই ভার্চুয়াল ট্রায়াল" />
-    <meta property="og:description" content="স্বপ্ন কুঠির - Red Bati International. প্রিমিয়াম ফ্যাশন ই-কমার্স উইথ লাইভ ভয়েস স্টাইলিস্ট 'লাইসা' ও ভার্চুয়াল ট্রায়াল রুম।" />
+    <meta property="og:site_name" content="Redbird International × স্বপ্নকুঠির" />
+    <meta property="og:title" content="Redbird International × স্বপ্নকুঠির – প্রিমিয়াম এক্সপোর্ট কোয়ালিটি ফ্যাশন" />
+    <meta property="og:description" content="রেডবার্ড ইন্টারন্যাশনাল × স্বপ্নকুঠির – আন্তর্জাতিক মানের এক্সপোর্ট কোয়ালিটি পোশাক, মার্জিত ফেব্রিক, ভার্চুয়াল ট্রায়াল রুম ও হোম ডেলিভারি সুবিধা।" />
     <meta property="og:url" content="https://www.swapsnokutheir.com/" />
-    <meta property="og:image" content="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=1200&q=80" />
+    <meta property="og:image" content="/assets/aistudio/Redbird_International_______________Fashion_Homepage_b0f771c4.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="bn_BD" />
 
     <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Swapno Kutheir – ১০০% এক্সপোর্ট কোয়ালিটির ফ্যাশন" />
-    <meta name="twitter:description" content="স্বপ্ন কুঠির - Red Bati International. ১০০% এক্সপোর্ট কোয়ালিটির পোশাক ও ভার্চুয়াল ট্রায়াল।" />
-    <meta name="twitter:image" content="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=1200&q=80" />
+    <meta name="twitter:title" content="Redbird International × স্বপ্নকুঠির – প্রিমিয়াম ফ্যাশন" />
+    <meta name="twitter:description" content="রেডবার্ড ইন্টারন্যাশনাল × স্বপ্নকুঠির – আন্তর্জাতিক মানের এক্সপোর্ট কোয়ালিটি পোশাক, মার্জিত ফেব্রিক ও ভার্চুয়াল ট্রায়াল রুম।" />
+    <meta name="twitter:image" content="/assets/aistudio/Redbird_International_______________Fashion_Homepage_b0f771c4.png" />
 
     <!-- Google Search Console Verification Meta Tag -->
     <meta name="google-site-verification" content="google-site-verification-swapnokutheir-active" />
@@ -40,10 +79,10 @@
           "name": "Swapno Kutheir",
           "alternateName": "স্বপ্ন কুঠির",
           "url": "https://www.swapsnokutheir.com",
-          "logo": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=600&q=80",
+          "logo": "/assets/redbird-logo.jpg",
           "parentOrganization": {
             "@type": "Organization",
-            "name": "Red Bati International"
+            "name": "Redbird International"
           },
           "contactPoint": {
             "@type": "ContactPoint",
@@ -70,7 +109,7 @@
         {
           "@type": "ClothingStore",
           "@id": "https://www.swapsnokutheir.com/#store",
-          "name": "Swapno Kutheir - Red Bati International",
+          "name": "Swapno Kutheir - Redbird International",
           "url": "https://www.swapsnokutheir.com",
           "description": "১০০% এক্সপোর্ট কোয়ালিটির প্রিমিয়াম প্যান্ট, গেঞ্জি ও মেয়েদের ড্রেস উইথ এআই ভার্চুয়াল ট্রায়াল ও লাইভ ভয়েস স্টাইলিস্ট।",
           "currenciesAccepted": "BDT",

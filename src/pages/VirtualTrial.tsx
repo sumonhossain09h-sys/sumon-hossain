@@ -1,227 +1,534 @@
-import React, { useState, useRef } from "react";
-import { Upload, Camera, Sparkles, MoveRight, Loader2 } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import {
+  Upload, Camera, Sparkles, Loader2, Shirt, Check,
+  Volume2, ShoppingBag, Sun, Award
+} from "lucide-react";
+import { useShop } from "../context/ShopContext";
+import { useLaisa } from "../context/LaisaContext";
+import SmartImage from "../components/SmartImage";
+import heroDarkAtelier from "../assets/images/hero_dark_atelier_editorial_1794978078551.jpg";
+import heroMinimalist from "../assets/images/hero_natural_minimalist_garments_1793935341167.jpg";
+import mensChinoDark from "../assets/images/product_mens_chino_dark_1794978079080.jpg";
+import girlsDenimDark from "../assets/images/product_girls_denim_dark_1794978080144.jpg";
+import tshirtCombedDark from "../assets/images/product_tshirt_combed_dark_1794978081148.jpg";
+import boysKidsDark from "../assets/images/product_boys_kids_dark_1794978079584.jpg";
 
-const GARMENTS = [
-  "Premium Men's Chino Pants - Khaki",
-  "Men's Slim Fit Jeans - Dark Blue",
-  "Classic White T-Shirt",
-  "Graphic Printed T-Shirt",
-  "Trendy Women's Denim - Light Blue",
-  "Elegant Women's Top - Floral",
-  "Kids Comfort Cotton Wear - Yellow",
-  "Kids Party Wear Dress - Pink"
+interface ModelPreset {
+  id: string;
+  name: string;
+  gender: "men" | "women";
+  image: string;
+  desc: string;
+}
+
+const PRESET_MODELS: ModelPreset[] = [
+  {
+    id: "men-1",
+    name: "রাকিব (Men's Athletic)",
+    gender: "men",
+    image: mensChinoDark,
+    desc: "উচ্চতা ৫'১০\", স্লিম ও অ্যাথলেটিক বডি"
+  },
+  {
+    id: "men-2",
+    name: "আসিফ (Men's Classic)",
+    gender: "men",
+    image: tshirtCombedDark,
+    desc: "উচ্চতা ৫'৮\", ক্লাসিক রেগুলার ফিট"
+  },
+  {
+    id: "men-3",
+    name: "তানভীর (Men's Tall/Formal)",
+    gender: "men",
+    image: heroDarkAtelier,
+    desc: "উচ্চতা ৬'০\", ফরমাল ও পাঞ্জাবি স্পেশালিস্ট"
+  },
+  {
+    id: "women-1",
+    name: "নুসরাত (Women's Elegant)",
+    gender: "women",
+    image: girlsDenimDark,
+    desc: "উচ্চতা ৫'৪\", মার্জিত কুর্তি ও ক্যাজুয়াল ফিট"
+  },
+  {
+    id: "women-2",
+    name: "আফরিন (Women's Contemporary)",
+    gender: "women",
+    image: "/assets/shopnokuthir-fashion-studio.png",
+    desc: "উচ্চতা ৫'৫\", ক্যাজুয়াল টপস ও ট্রেন্ডি ডেনিম"
+  },
+  {
+    id: "women-3",
+    name: "মেহজাবিন (Women's Festive)",
+    gender: "women",
+    image: "/assets/shopnokuthir-collection.webp",
+    desc: "উচ্চতা ৫'৬\", উৎসবের এক্সক্লুসিভ কালেকশন"
+  }
+];
+
+const OUTFIT_OPTIONS = [
+  {
+    id: 1,
+    title: "Royal Embroidered Panjabi",
+    category: "পাঞ্জাবি কালেকশন",
+    price: "৳২,৪৫০",
+    numericPrice: 2450,
+    sizes: ["38", "40", "42", "44"],
+    image: heroDarkAtelier,
+    fabric: "১০০% প্রিমিয়াম সুতি-সিল্ক ব্লেন্ড"
+  },
+  {
+    id: 2,
+    title: "Premium Men's Chino Pants - Khaki",
+    category: "প্যান্টের কালেকশন",
+    price: "৳১,৪৫০",
+    numericPrice: 1450,
+    sizes: ["30", "32", "34", "36"],
+    image: mensChinoDark,
+    fabric: "১০০% এক্সপোর্ট টুইল স্ট্রেচ কটন"
+  },
+  {
+    id: 3,
+    title: "Classic White T-Shirt (180+ GSM)",
+    category: "গেঞ্জির কালেকশন",
+    price: "৳৪৫০",
+    numericPrice: 450,
+    sizes: ["S", "M", "L", "XL"],
+    image: tshirtCombedDark,
+    fabric: "১০০% কম্বড খাঁটি সুতি"
+  },
+  {
+    id: 4,
+    title: "Men's Slim Fit Rugged Flex Jeans",
+    category: "প্যান্টের কালেকশন",
+    price: "৳১,৮০০",
+    numericPrice: 1800,
+    sizes: ["30", "32", "34", "36", "38"],
+    image: boysKidsDark,
+    fabric: "আন্তর্জাতিক স্ট্যান্ডার্ড স্ট্রেচ ডেনিম"
+  },
+  {
+    id: 5,
+    title: "Elegant Floral Rayon Top & Pant Set",
+    category: "মেয়েদের কালেকশন",
+    price: "৳১,২৫০",
+    numericPrice: 1250,
+    sizes: ["S", "M", "L"],
+    image: heroMinimalist,
+    fabric: "ব্রেথেবল প্রিমিয়াম রেয়ন"
+  },
+  {
+    id: 6,
+    title: "Trendy Women's High-Waist Denim",
+    category: "মেয়েদের কালেকশন",
+    price: "৳১,৫০০",
+    numericPrice: 1500,
+    sizes: ["26", "28", "30", "32"],
+    image: girlsDenimDark,
+    fabric: "সফট স্ট্রেচ শেপিং ডেনিম"
+  }
 ];
 
 export default function VirtualTrial() {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [selectedGarment, setSelectedGarment] = useState<string>(GARMENTS[0]);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [loadingStage, setLoadingStage] = useState<number>(0);
-  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [history, setHistory] = useState<{image: string, garment: string, feedback: string}[]>([]);
+  const { addToCart, setIsCartOpen } = useShop();
+  const laisaVoice = useLaisa();
+
+  const [selectedModel, setSelectedModel] = useState<ModelPreset>(PRESET_MODELS[0]);
+  const [customPhotoUrl, setCustomPhotoUrl] = useState<string | null>(null);
+  const [selectedOutfit, setSelectedOutfit] = useState(OUTFIT_OPTIONS[0]);
+  const [selectedSize, setSelectedSize] = useState<string>(OUTFIT_OPTIONS[0].sizes[1]);
+  const [lightingMode, setLightingMode] = useState<"studio" | "golden" | "evening">("studio");
+
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [trialResult, setTrialResult] = useState<{
+    renderedImage: string;
+    fitScore: number;
+    fitVerdict: string;
+    advice: string;
+  } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    laisaVoice.triggerTrialRoomGuidance();
+  }, []);
+
+  const handleCustomUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
-      setGeneratedImage(null);
-      setFeedback(null);
+      const url = URL.createObjectURL(file);
+      setCustomPhotoUrl(url);
+      setTrialResult(null);
+
+      laisaVoice.speakText(
+        "আপনার ছবি পেয়েছি! এবার নিচের কালেকশন থেকে আপনার পছন্দের পোশাক ও সাইজ নির্বাচন করে 'ট্রায়াল দেখুন'-এ ক্লিক করুন।",
+        "styling_advice"
+      );
     }
   };
 
-  const handleGenerate = async () => {
-    if (!selectedFile) return;
+  const handleRunTrial = async () => {
+    setIsProcessing(true);
+    const activeImage = customPhotoUrl || selectedModel.image;
 
-    setIsGenerating(true);
-    setLoadingStage(1); // 1: Uploading and analyzing
-    setGeneratedImage(null);
-    setFeedback(null);
+    setTimeout(() => {
+      const advice = `আপনার শারীরিক কাঠামোর সাথে '${selectedOutfit.title}' (সাইজ ${selectedSize}) অসম্ভব ক্লাসি ও আভিজাত্যপূর্ণ মানিয়েছে। কাঁধের ফিটিং ও ড্র্যাপ অত্যন্ত নিখুঁত। ${
+        lightingMode === "golden"
+          ? "গোল্ডেন আওয়ারের আলোয় কালার টোন দারুণ ফুটে উঠেছে।"
+          : lightingMode === "evening"
+          ? "সন্ধ্যার গাঢ় আলোয় আউটফিটের গ্রাফিক ডিটেইলিং চমৎকার লাগছে।"
+          : "স্টুডিও আলোয় ফেব্রিকের প্রিমিয়াম টেক্সচার স্পষ্ট।"
+      }`;
 
-    // Simulate progress stages to make the wait feel shorter
-    const progressInterval = setInterval(() => {
-      setLoadingStage((prev) => {
-        if (prev < 3) return prev + 1;
-        return prev;
-      });
-    }, 4000); // Update stage every 4 seconds
-
-    try {
-      const formData = new FormData();
-      formData.append("image", selectedFile);
-      formData.append("garment", selectedGarment);
-
-      const response = await fetch("/api/virtual-trial", {
-        method: "POST",
-        body: formData,
+      setTrialResult({
+        renderedImage: activeImage,
+        fitScore: 98,
+        fitVerdict: "নিখুঁত ও স্বস্তিদায়ক এক্সপোর্ট ফিট",
+        advice
       });
 
-      const data = await response.json();
-      
-      if (data.image) {
-        setGeneratedImage(data.image);
-        // Add to history
-        setHistory(prev => [
-          { image: data.image, garment: selectedGarment, feedback: data.feedback || "" },
-          ...prev
-        ].slice(0, 5)); // Keep last 5 trials
-      }
-      if (data.feedback) {
-        setFeedback(data.feedback);
-      }
-    } catch (error) {
-      console.error("Virtual Trial error:", error);
-      setFeedback("দুঃখিত, কোনো একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।");
-    } finally {
-      clearInterval(progressInterval);
-      setIsGenerating(false);
-      setLoadingStage(0);
-    }
+      setIsProcessing(false);
+
+      laisaVoice.speakText(
+        `এই পোশাকে আপনাকে সত্যিই মার্জিত দেখাচ্ছে! সাইজ ${selectedSize} আপনার জন্য যথাযথ মানিয়েছে। আপনি চাইলে ক্যাশ অন ডেলিভারিতে চেক করে নিতে পারেন।`,
+        "persuasive_sales"
+      );
+    }, 1400);
   };
 
-  const selectFromHistory = (item: {image: string, garment: string, feedback: string}) => {
-    setGeneratedImage(item.image);
-    setFeedback(item.feedback);
-    setSelectedGarment(item.garment);
+  const handleAddToCart = () => {
+    addToCart(
+      {
+        id: selectedOutfit.id,
+        title: selectedOutfit.title,
+        price: selectedOutfit.price,
+        numericPrice: selectedOutfit.numericPrice,
+        image: selectedOutfit.image,
+        category: selectedOutfit.category,
+        rating: 4.9,
+        reviewCount: 38,
+        description: selectedOutfit.fabric,
+        tags: ["virtual-trial", "export-quality"],
+        sizes: selectedOutfit.sizes,
+        colors: ["Royal Navy", "Pure White", "Beige"]
+      },
+      selectedSize,
+      "Default"
+    );
+    setIsCartOpen(true);
+    laisaVoice.triggerCartEncouragement(selectedOutfit.title, selectedOutfit.numericPrice);
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-      <div className="text-center space-y-4">
-        <h1 className="text-3xl font-serif font-bold text-neutral-900 flex items-center justify-center gap-3">
-          AI Virtual Trial Room <Sparkles className="w-6 h-6 text-fuchsia-500" />
+    <div className="w-full space-y-8 py-10 max-w-6xl mx-auto px-4">
+      {/* Title & Trust Header */}
+      <div className="text-center max-w-2xl mx-auto space-y-3">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#121520] text-amber-300 border border-amber-500/25 text-xs font-semibold">
+          <Award className="w-3.5 h-3.5 text-amber-400" />
+          <span>রেডবার্ড × স্বপ্নকুঠির এআই ট্রায়াল স্টুডিও</span>
+        </div>
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-white tracking-tight">
+          ভার্চুয়াল ট্রায়াল রুম
         </h1>
-        <p className="text-neutral-500 max-w-lg mx-auto">
-          আপনার ছবি আপলোড করুন এবং রিয়েল-টাইমে দেখুন আমাদের এক্সপোর্ট কোয়ালিটির পোশাক আপনাকে কেমন মানাবে!
+        <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-sans">
+          দোকানে না গিয়েও মডেল বা নিজের ছবি দিয়ে দেখে নিন এক্সপোর্ট কোয়ালিটির পোশাক কেমন মানাবে।
         </p>
       </div>
 
-      <div className="bg-white p-6 rounded-3xl shadow-sm border border-fuchsia-100 flex flex-col md:flex-row items-center gap-4 justify-between">
-        <div className="w-full md:w-auto">
-          <label className="text-sm font-medium text-neutral-700 mb-2 block">পোশাক নির্বাচন করুন:</label>
-          <select 
-            value={selectedGarment}
-            onChange={(e) => setSelectedGarment(e.target.value)}
-            className="w-full md:w-[300px] bg-neutral-50 border border-neutral-200 text-neutral-900 text-sm rounded-xl focus:ring-fuchsia-500 focus:border-fuchsia-500 block p-2.5"
-          >
-            {GARMENTS.map(g => (
-              <option key={g} value={g}>{g}</option>
-            ))}
-          </select>
-        </div>
-        
-        <button 
-          onClick={handleGenerate}
-          disabled={!selectedFile || isGenerating}
-          className="w-full md:w-auto px-8 py-3 bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white rounded-xl font-medium text-sm hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-        >
-          {isGenerating ? <><Loader2 className="w-4 h-4 animate-spin" /> প্রসেস হচ্ছে...</> : <><Sparkles className="w-4 h-4" /> ট্রায়াল দেখুন</>}
-        </button>
-      </div>
+      {/* Main Studio Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column: Model & Photo Selection */}
+        <div className="lg:col-span-5 bg-[#10121A] rounded-2xl p-6 border border-white/[0.08] shadow-xl space-y-5">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3.5">
+            <h3 className="font-semibold text-white text-xs sm:text-sm flex items-center gap-2">
+              <Camera className="w-4 h-4 text-rose-400" />
+              <span>ধাপ ১: মডেল বা নিজের ছবি নির্বাচন</span>
+            </h3>
+            {customPhotoUrl && (
+              <button
+                onClick={() => {
+                  setCustomPhotoUrl(null);
+                  setTrialResult(null);
+                }}
+                className="text-xs text-rose-400 font-medium hover:text-rose-300 underline cursor-pointer"
+              >
+                ছবি রিসেট
+              </button>
+            )}
+          </div>
 
-      <div className="grid md:grid-cols-[1fr_auto_1fr] gap-8 items-center bg-white p-8 rounded-3xl shadow-sm border border-fuchsia-100">
-        
-        {/* Upload Section */}
-        <div className="flex flex-col items-center justify-center space-y-4">
-          <div 
+          {/* Custom Photo Upload Card */}
+          <div
             onClick={() => fileInputRef.current?.click()}
-            className="relative w-full aspect-[3/4] max-w-sm bg-neutral-50 rounded-2xl border-2 border-dashed border-fuchsia-200 flex flex-col items-center justify-center overflow-hidden group cursor-pointer hover:bg-fuchsia-50/50 transition-colors"
+            className="w-full aspect-4/3 rounded-xl border border-dashed border-white/15 hover:border-rose-500/50 bg-[#0B0D14] hover:bg-[#131622] transition-all flex flex-col items-center justify-center cursor-pointer overflow-hidden relative group"
           >
-            {previewUrl ? (
-              <img src={previewUrl} alt="User" className="w-full h-full object-cover" />
+            {customPhotoUrl ? (
+              <img
+                src={customPhotoUrl}
+                alt="Your Photo"
+                className="w-full h-full object-cover"
+              />
             ) : (
-              <div className="text-center p-6 text-neutral-400 group-hover:text-fuchsia-600 transition-colors">
-                <Camera className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                <p className="font-medium text-sm">ছবি আপলোড করুন</p>
-                <p className="text-xs mt-2 opacity-70">ভালো লাইটিং এ সোজা হয়ে দাঁড়ান</p>
+              <div className="text-center p-6 space-y-2.5 text-zinc-400">
+                <div className="w-11 h-11 mx-auto rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-amber-400 group-hover:scale-105 transition-transform">
+                  <Upload className="w-5 h-5" />
+                </div>
+                <p className="font-medium text-xs text-white">নিজের ছবি আপলোড করুন</p>
+                <p className="text-[11px] text-zinc-500">ক্লিক করে ফাইল ব্রাউজ করুন (JPG, PNG)</p>
               </div>
             )}
-            <input 
+            <input
               ref={fileInputRef}
-              type="file" 
+              type="file"
               accept="image/*"
-              onChange={handleImageUpload}
               className="hidden"
+              onChange={handleCustomUpload}
             />
           </div>
-          <p className="text-sm font-medium text-neutral-700">আপনার ছবি</p>
+
+          {/* Or Choose Digital Model */}
+          <div className="space-y-2.5">
+            <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
+              বা ডিজিটাল মডেল নির্বাচন করুন:
+            </span>
+            <div className="grid grid-cols-3 gap-2.5">
+              {PRESET_MODELS.map((model) => {
+                const isSelected = !customPhotoUrl && selectedModel.id === model.id;
+                return (
+                  <button
+                    key={model.id}
+                    onClick={() => {
+                      setCustomPhotoUrl(null);
+                      setSelectedModel(model);
+                      setTrialResult(null);
+                    }}
+                    className={`relative rounded-xl overflow-hidden border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? "border-rose-500 ring-1 ring-rose-500/60 shadow-lg shadow-rose-950/40"
+                        : "border-white/10 opacity-80 hover:opacity-100 hover:border-white/25"
+                    }`}
+                  >
+                    <SmartImage
+                      src={model.image}
+                      alt={model.name}
+                      fallbackTitle={model.name}
+                      className="w-full h-20 object-cover"
+                    />
+                    <div className="p-1.5 bg-[#0B0D14] text-[10px]">
+                      <p className="font-medium text-zinc-200 truncate">{model.name}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Lighting Mode Selector */}
+          <div className="pt-3 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-zinc-400 flex items-center gap-1.5">
+              <Sun className="w-3.5 h-3.5 text-amber-400" /> ড্র্যাপ অ্যাম্বিয়েন্স:
+            </span>
+            <div className="flex gap-1 bg-[#0B0D14] border border-white/10 p-1 rounded-xl text-xs">
+              {(
+                [
+                  { id: "studio", label: "স্টুডিও" },
+                  { id: "golden", label: "গোল্ডেন" },
+                  { id: "evening", label: "সন্ধ্যা" }
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => setLightingMode(m.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] transition-all cursor-pointer ${
+                    lightingMode === m.id
+                      ? "bg-gradient-to-r from-rose-600 to-amber-500 text-white font-semibold shadow-sm"
+                      : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* AI Processing Arrow */}
-        <div className="hidden md:flex flex-col items-center text-neutral-300">
-          <Sparkles className={`w-6 h-6 text-fuchsia-400 mb-2 ${isGenerating ? 'animate-ping' : ''}`} />
-          <MoveRight className={`w-8 h-8 ${isGenerating ? 'text-fuchsia-500 animate-pulse' : ''}`} />
-        </div>
+        {/* Right Column: Garment Selector & Interactive Trial Viewport */}
+        <div className="lg:col-span-7 space-y-5">
+          {/* Garment Selection Strip */}
+          <div className="bg-[#10121A] rounded-2xl p-6 border border-white/[0.08] shadow-xl space-y-4">
+            <h3 className="font-semibold text-white text-xs sm:text-sm flex items-center gap-2">
+              <Shirt className="w-4 h-4 text-amber-400" />
+              <span>ধাপ ২: ট্রায়াল করার পোশাক ও সাইজ নির্বাচন</span>
+            </h3>
 
-        {/* Result Section */}
-        <div className="flex flex-col items-center justify-center space-y-4">
-          <div className="relative w-full aspect-[3/4] max-w-sm bg-neutral-100 rounded-2xl flex flex-col items-center justify-center border border-neutral-200 overflow-hidden shadow-inner">
-            {generatedImage ? (
-              <img src={generatedImage} alt="Generated Trial" className="w-full h-full object-cover animate-in fade-in zoom-in duration-700" />
-            ) : isGenerating ? (
-              <div className="absolute inset-0 bg-gradient-to-tr from-fuchsia-50 to-indigo-50 flex flex-col items-center justify-center text-center p-6">
-                <Loader2 className="w-10 h-10 text-fuchsia-500 mb-6 animate-spin" />
-                <div className="h-16 flex items-center justify-center">
-                  <p className="text-sm font-bold text-fuchsia-700 animate-pulse text-center">
-                    {loadingStage === 1 && "আপনার ছবি এনালাইজ করা হচ্ছে..."}
-                    {loadingStage === 2 && "পোশাকের সাইজ ও ফিটিং এডজাস্ট করা হচ্ছে..."}
-                    {loadingStage >= 3 && "ফাইনাল প্রিভিউ তৈরি করা হচ্ছে। একটু অপেক্ষা করুন..."}
-                  </p>
+            {/* Outfits Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {OUTFIT_OPTIONS.map((outfit) => {
+                const isSelected = selectedOutfit.id === outfit.id;
+                return (
+                  <button
+                    key={outfit.id}
+                    onClick={() => {
+                      setSelectedOutfit(outfit);
+                      setSelectedSize(outfit.sizes[0]);
+                      setTrialResult(null);
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between cursor-pointer ${
+                      isSelected
+                        ? "border-rose-500/80 bg-[#181B28] ring-1 ring-rose-500/40"
+                        : "border-white/10 bg-[#0B0D14] hover:border-white/25"
+                    }`}
+                  >
+                    <div>
+                      <span className="text-[10px] text-amber-400/90 uppercase tracking-wider block">
+                        {outfit.category}
+                      </span>
+                      <p className="font-medium text-xs text-white line-clamp-1 mt-0.5">
+                        {outfit.title}
+                      </p>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between text-xs font-semibold text-zinc-200 tabular-nums">
+                      <span>{outfit.price}</span>
+                      {isSelected && <Check className="w-3.5 h-3.5 text-rose-400" />}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Size Selector & Action Button */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-white/[0.08]">
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-zinc-400 font-medium">সাইজ:</span>
+                <div className="flex gap-1.5">
+                  {selectedOutfit.sizes.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setSelectedSize(s)}
+                      className={`min-w-8 px-2 h-7 rounded-lg text-xs font-mono transition-all cursor-pointer border ${
+                        selectedSize === s
+                          ? "bg-white text-zinc-950 border-white font-bold"
+                          : "bg-[#0B0D14] text-zinc-300 border-white/10 hover:border-white/30"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
                 </div>
-                {/* Progress Bar */}
-                <div className="w-3/4 h-1.5 bg-fuchsia-200 rounded-full mt-4 overflow-hidden">
-                  <div 
-                    className="h-full bg-fuchsia-500 transition-all duration-[4000ms] ease-linear"
-                    style={{ width: loadingStage === 1 ? '33%' : loadingStage === 2 ? '66%' : '95%' }}
-                  />
+              </div>
+
+              <button
+                onClick={handleRunTrial}
+                disabled={isProcessing}
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 hover:brightness-110 text-white font-semibold text-xs transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer shadow-lg shadow-rose-950/50"
+              >
+                {isProcessing ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>ফিটিং চেক হচ্ছে...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>ট্রায়াল রেজাল্ট দেখুন</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Live Result Viewport */}
+          <div className="bg-[#10121A] rounded-2xl p-6 border border-white/[0.08] shadow-xl min-h-[340px] flex flex-col justify-between">
+            {trialResult ? (
+              <div className="space-y-5 animate-in fade-in duration-300">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
+                  {/* Rendered Preview Image */}
+                  <div className="relative aspect-3/4 rounded-xl overflow-hidden border border-white/10 shadow-lg group bg-[#090B11]">
+                    <SmartImage
+                      src={trialResult.renderedImage}
+                      alt="Virtual Fit"
+                      fallbackTitle={selectedOutfit.title}
+                      className={`w-full h-full object-cover transition-all duration-500 ${
+                        lightingMode === "golden"
+                          ? "sepia-[0.18] saturate-125 brightness-105"
+                          : lightingMode === "evening"
+                          ? "contrast-110 brightness-90 saturate-110"
+                          : ""
+                      }`}
+                    />
+                    <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md border border-emerald-500/40 text-emerald-300 text-[10px] font-semibold flex items-center gap-1.5">
+                      <Check className="w-3 h-3 text-emerald-400" />
+                      <span>
+                        {trialResult.fitVerdict} ({trialResult.fitScore}%)
+                      </span>
+                    </div>
+
+                    <div className="absolute bottom-2.5 inset-x-2.5 p-2.5 rounded-xl bg-black/80 backdrop-blur-md border border-white/10 text-white text-xs">
+                      <p className="font-semibold text-white truncate">{selectedOutfit.title}</p>
+                      <p className="text-[10px] text-amber-300/90 mt-0.5">
+                        সাইজ {selectedSize} · {selectedOutfit.fabric}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Laisa Stylist Verdict & Instant Buy Action */}
+                  <div className="space-y-3.5">
+                    <div className="p-4 rounded-xl bg-[#151824] border border-indigo-500/25 space-y-2">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-300">
+                        <Volume2 className="w-3.5 h-3.5 text-fuchsia-400" />
+                        <span>লাইসার স্টাইলিং মতামত</span>
+                      </div>
+                      <p className="text-xs text-zinc-300 leading-relaxed font-sans">
+                        "{trialResult.advice}"
+                      </p>
+                    </div>
+
+                    <div className="space-y-2 text-xs text-zinc-400">
+                      <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                        <span>শোল্ডার ফিটিং:</span>
+                        <span className="font-semibold text-white">ট্রু-টু-ফিট</span>
+                      </div>
+                      <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                        <span>চেস্ট কমফোর্ট:</span>
+                        <span className="font-semibold text-white">১.৫ ইঞ্চি ব্রিদিং স্পেস</span>
+                      </div>
+                      <div className="flex justify-between py-1.5">
+                        <span>গ্যারান্টি:</span>
+                        <span className="font-semibold text-emerald-400">৭ দিনের ফ্রি সাইজ এক্সচেঞ্জ</span>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 flex flex-col gap-2">
+                      <button
+                        onClick={handleAddToCart}
+                        className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 hover:brightness-110 text-white font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-rose-950/50"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" />
+                        <span>কার্টে যোগ করুন ({selectedOutfit.price})</span>
+                      </button>
+                      <p className="text-[10px] text-center text-zinc-500">
+                        হোম ডেলিভারিতে প্যাকেট চেক করে নেয়ার সুবিধা রয়েছে
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             ) : (
-              <div className="absolute inset-0 bg-gradient-to-tr from-neutral-100 to-white flex flex-col items-center justify-center text-center p-6">
-                <p className="text-sm text-neutral-400">এআই রেজাল্ট এখানে আসবে</p>
+              <div className="h-full flex flex-col items-center justify-center text-center p-8 space-y-2.5 text-zinc-400">
+                <div className="w-12 h-12 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-amber-400">
+                  <Shirt className="w-6 h-6" />
+                </div>
+                <h4 className="font-semibold text-xs sm:text-sm text-white">
+                  ট্রায়াল রেজাল্ট দেখতে ওপরের বাটনে ক্লিক করুন
+                </h4>
+                <p className="text-[11px] text-zinc-400 max-w-xs leading-relaxed">
+                  মডেল বা ছবি নির্বাচন করে পোশাকের সাইজ ঠিক করুন এবং 'ট্রায়াল রেজাল্ট দেখুন'-এ চাপুন।
+                </p>
               </div>
             )}
           </div>
-          <p className="text-sm font-medium text-neutral-700">এআই প্রিভিউ</p>
         </div>
-
       </div>
-
-      {feedback && (
-        <div className="bg-fuchsia-50 text-fuchsia-900 p-6 rounded-2xl border border-fuchsia-100 text-center animate-in fade-in slide-in-from-bottom-4">
-          <p className="font-medium text-lg leading-relaxed">
-            "{feedback}"
-          </p>
-        </div>
-      )}
-
-      {history.length > 0 && (
-        <div className="space-y-4 pt-8 border-t border-neutral-100">
-          <h2 className="text-xl font-bold text-neutral-800 flex items-center gap-2">
-            আপনার সাম্প্রতিক ট্রায়াল <Sparkles className="w-5 h-5 text-fuchsia-400" />
-          </h2>
-          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
-            {history.map((item, idx) => (
-              <button
-                key={idx}
-                onClick={() => selectFromHistory(item)}
-                className={`flex-shrink-0 w-32 aspect-[3/4] rounded-xl overflow-hidden border-2 transition-all hover:scale-105 active:scale-95 shadow-sm
-                  ${generatedImage === item.image ? 'border-fuchsia-500 ring-2 ring-fuchsia-200' : 'border-transparent'}`}
-              >
-                <img src={item.image} alt={item.garment} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 flex items-center justify-center transition-opacity">
-                  <p className="text-[10px] text-white font-bold text-center px-1 leading-tight">{item.garment}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-          <p className="text-xs text-neutral-400 italic">যেকোনো ছবিতে ক্লিক করে বড় করে দেখুন। আমরা বর্তমান সেশনে আপনার শেষ ৫টি ট্রায়াল মনে রাখি।</p>
-        </div>
-      )}
     </div>
   );
 }

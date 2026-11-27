@@ -79,14 +79,46 @@
     },
     "Order": {
       "title": "Order",
-      "description": "Customer purchase order",
+      "description": "Customer purchase order with tracking capability",
       "type": "object",
       "properties": {
+        "orderId": { "type": "string", "description": "Human-readable order ID" },
         "userId": { "type": "string", "description": "Customer user ID" },
         "userEmail": { "type": "string", "description": "Customer email" },
-        "total": { "type": "string", "description": "Total order amount formatted" }
+        "customerDetails": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "phone": { "type": "string" },
+            "address": { "type": "string" }
+          }
+        },
+        "total": { "type": "string", "description": "Total order amount formatted" },
+        "numericTotal": { "type": "number", "description": "Numeric total in BDT" },
+        "status": { 
+          "type": "string", 
+          "enum": ["pending", "packaging", "shipped", "delivered", "cancelled"],
+          "description": "Current status of the order"
+        },
+        "statusBengali": { "type": "string", "description": "Current status in Bengali" },
+        "lastLocation": { "type": "string", "description": "Current location of the parcel" },
+        "estimatedDelivery": { "type": "string", "description": "Estimated delivery date" },
+        "trackingHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "status": { "type": "string" },
+              "statusBengali": { "type": "string" },
+              "timestamp": { "type": "string" },
+              "location": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "description": "ISO date string of order creation" }
       },
-      "required": ["total"]
+      "required": ["orderId", "total", "status", "createdAt"]
     },
     "ReferralProfile": {
       "title": "ReferralProfile",
@@ -184,6 +216,50 @@
         "createdAt": { "type": "string", "description": "ISO date string of creation" }
       },
       "required": ["title", "body", "type", "createdAt"]
+    },
+    "Inventory": {
+      "title": "Inventory",
+      "description": "Real-time product stock and inventory tracking",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "number", "description": "Product ID" },
+        "productTitle": { "type": "string", "description": "Product Title" },
+        "category": { "type": "string", "description": "Product Category" },
+        "sku": { "type": "string", "description": "Stock Keeping Unit Code" },
+        "totalStock": { "type": "number", "description": "Current total available stock quantity" },
+        "sizesStock": { "type": "object", "description": "Per-size stock mapping" },
+        "lowStockThreshold": { "type": "number", "description": "Quantity threshold below which a low-stock alert triggers" },
+        "status": { "type": "string", "enum": ["in_stock", "low_stock", "out_of_stock"], "description": "Stock availability status" },
+        "lastRestocked": { "type": "string", "description": "ISO timestamp of last restock" },
+        "lastSold": { "type": "string", "description": "ISO timestamp of last sale" },
+        "totalSold": { "type": "number", "description": "Cumulative total units sold" }
+      },
+      "required": ["productId", "sku", "totalStock", "lowStockThreshold", "status"]
+    },
+    "RecommendationProfile": {
+      "title": "RecommendationProfile",
+      "description": "User browsing preferences, interaction history and personalized recommendation weights",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Customer ID or UID" },
+        "browsingHistory": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "List of recently viewed product IDs"
+        },
+        "purchasedHistory": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "List of purchased product IDs"
+        },
+        "preferredDemographics": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "User demographic category preferences (e.g., boys, kids, girls_jeans, girls_tshirt)"
+        },
+        "lastActive": { "type": "string", "description": "ISO timestamp of last activity" }
+      },
+      "required": ["userId", "lastActive"]
     }
   },
   "firestore": {
@@ -214,6 +290,14 @@
     "/notifications/{notificationId}": {
       "schema": "AppNotification",
       "description": "System push notifications, promotional broadcasts, and order status alerts"
+    },
+    "/inventory/{inventoryId}": {
+      "schema": "Inventory",
+      "description": "Real-time inventory stock levels for all products"
+    },
+    "/recommendation_profiles/{userId}": {
+      "schema": "RecommendationProfile",
+      "description": "Personalized recommendation history and demographic affinity data for each user"
     }
   }
 }

@@ -1,3 +1,15 @@
+export interface FabricDetails {
+  composition: string;
+  gsm: string;
+  weaveType: string;
+  breathability: string;
+  stretch: string;
+  careInstructions: string[];
+  qcStandard: string;
+  shrinkageResistance?: string;
+  colorFastness?: string;
+}
+
 export interface Product {
   id: number;
   title: string;
@@ -11,6 +23,18 @@ export interface Product {
   tags: string[];
   sizes: string[];
   colors: string[];
+  fabricDetails?: FabricDetails;
+  demographic?: "boys" | "girls" | "kids" | "mens" | "unisex";
+  subCategory?: "jeans" | "tshirt" | "panjabi" | "chino" | "top" | "dress" | "set";
+}
+
+export interface ScoredRecommendation {
+  product: Product;
+  score: number;
+  matchPercentage: number;
+  reason: string;
+  source: "browsing" | "purchase" | "wishlist" | "collaborative" | "category_affinity";
+  demographicGroup?: "boys" | "kids" | "girls_jeans" | "girls_tshirt" | "general";
 }
 
 export interface Review {
@@ -85,3 +109,32 @@ export interface RewardRedemption {
   date: string;
 }
 
+export type InventoryStatus = "in_stock" | "low_stock" | "out_of_stock";
+
+export interface ProductInventory {
+  productId: number;
+  productTitle: string;
+  category: string;
+  sku: string;
+  totalStock: number;
+  sizesStock: { [size: string]: number };
+  lowStockThreshold: number;
+  status: InventoryStatus;
+  lastRestocked: string;
+  lastSold?: string;
+  totalSold: number;
+}
+
+export interface InventoryMovementLog {
+  id: string;
+  productId: number;
+  productTitle: string;
+  sku: string;
+  change: number; // e.g. -2 or +10
+  type: "order_deduction" | "manual_restock" | "threshold_change";
+  orderId?: string;
+  timestamp: string;
+  previousStock: number;
+  newStock: number;
+  notes?: string;
+}

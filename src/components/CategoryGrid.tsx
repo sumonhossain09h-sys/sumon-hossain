@@ -7,7 +7,7 @@ const CATEGORIES = [
     id: "women",
     title: "Women's Collection",
     subtitle: "Elegant & Trendy",
-    image: "https://images.unsplash.com/photo-1434389678369-18342e4726ea?auto=format&fit=crop&w=800&q=80",
+    image: "/assets/shopnokuthir-fashion-studio.png",
     colSpan: "md:col-span-2 lg:col-span-2",
     rowSpan: "md:row-span-2",
   },
@@ -15,7 +15,7 @@ const CATEGORIES = [
     id: "pants",
     title: "Premium Pants",
     subtitle: "Chinos & Denim",
-    image: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80",
+    image: "/assets/shopnokuthir-collection.webp",
     colSpan: "md:col-span-1 lg:col-span-1",
     rowSpan: "md:row-span-1",
   },
@@ -23,7 +23,7 @@ const CATEGORIES = [
     id: "shirts",
     title: "Shirts & Tees",
     subtitle: "Casual & Formal",
-    image: "https://images.unsplash.com/photo-1596755094514-f87e32f6b717?auto=format&fit=crop&w=800&q=80",
+    image: "/assets/redbird-qc-workshop.webp",
     colSpan: "md:col-span-1 lg:col-span-1",
     rowSpan: "md:row-span-1",
   },
@@ -31,7 +31,7 @@ const CATEGORIES = [
     id: "kids",
     title: "Kids Wear",
     subtitle: "Comfortable & Cute",
-    image: "https://images.unsplash.com/photo-1519241047957-be31d7379a5d?auto=format&fit=crop&w=800&q=80",
+    image: "/assets/aistudio/Redbird_International_______________Fashion_Homepage_b0f771c4.png",
     colSpan: "md:col-span-2 lg:col-span-2",
     rowSpan: "md:row-span-1",
   },
@@ -44,16 +44,16 @@ export default function CategoryGrid() {
     <section className="py-8 px-2">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
-          <h2 className="text-3xl font-serif font-bold text-neutral-900 mb-2">Shop by Category</h2>
-          <p className="text-neutral-500">Find exactly what you're looking for.</p>
+          <h2 className="text-3xl font-serif font-bold text-white mb-2">Shop by Category</h2>
+          <p className="text-zinc-400">Find exactly what you're looking for.</p>
         </div>
 
         <button
           onClick={() => openSizeGuide()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-neutral-50 border border-neutral-200 text-neutral-800 text-xs font-bold transition-all shadow-xs hover:border-neutral-400 group cursor-pointer w-fit"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#121520] hover:bg-[#191D2C] border border-white/15 text-zinc-100 text-xs font-bold transition-all shadow-xs group cursor-pointer w-fit"
           title="সকল পোশাকের সাইজ গাইড দেখুন"
         >
-          <Ruler className="w-4 h-4 text-red-600 group-hover:rotate-45 transition-transform" />
+          <Ruler className="w-4 h-4 text-rose-400 group-hover:rotate-45 transition-transform" />
           <span>সকল কালেকশনের সাইজ গাইড দেখুন</span>
         </button>
       </div>
@@ -62,7 +62,7 @@ export default function CategoryGrid() {
         {CATEGORIES.map((category) => (
           <div
             key={category.id}
-            className={`group relative overflow-hidden rounded-[2rem] bg-neutral-100 cursor-pointer ${category.colSpan} ${category.rowSpan}`}
+            className={`group relative overflow-hidden rounded-[2rem] bg-[#10121A] border border-white/10 cursor-pointer ${category.colSpan} ${category.rowSpan}`}
           >
             {/* Background Image */}
             <img

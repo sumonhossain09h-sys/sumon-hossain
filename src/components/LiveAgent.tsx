@@ -464,10 +464,10 @@ export default function LiveAgent({
       <div className="w-full flex items-center justify-between z-20 px-2 gap-2">
         <div className="flex items-center gap-2">
           <div className={`w-2.5 h-2.5 rounded-full animate-pulse ${
-            connectionStatus === "stable" ? "bg-emerald-500 shadow-sm shadow-emerald-300" : 
-            connectionStatus === "lagging" ? "bg-amber-500" : "bg-red-500"
+            connectionStatus === "stable" ? "bg-emerald-400 shadow-sm shadow-emerald-500/40" : 
+            connectionStatus === "lagging" ? "bg-amber-400" : "bg-rose-500"
           }`} />
-          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-600">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-300">
             {connectionStatus === "stable" ? "সার্ভার অনলাইন" : "কানেকশন চেক হচ্ছে"}
           </span>
         </div>
@@ -476,10 +476,10 @@ export default function LiveAgent({
           <VoiceProfileSelector compact={true} onProfileChanged={(p) => setVoiceProfile(p)} />
           <button
             onClick={() => setIsMuted(!isMuted)}
-            className="flex items-center gap-1.5 px-3 py-1 bg-white/80 backdrop-blur rounded-full border border-neutral-200 text-xs text-neutral-600 hover:text-neutral-900 shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#151824] backdrop-blur rounded-full border border-white/15 text-xs text-zinc-200 hover:text-white hover:border-white/30 transition-all shadow-sm cursor-pointer"
             title={isMuted ? "সাউন্ড অন করুন" : "সাউন্ড মিউট করুন"}
           >
-            {isMuted ? <VolumeX className="w-3.5 h-3.5 text-red-500" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-600" />}
+            {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
             <span>{isMuted ? "Muted" : "Voice On"}</span>
           </button>
         </div>
@@ -510,14 +510,14 @@ export default function LiveAgent({
 
         <div className={`relative z-10 w-32 h-32 rounded-full flex flex-col items-center justify-center shadow-2xl transition-all duration-500
           ${isThinking
-            ? 'bg-gradient-to-br from-amber-500 via-fuchsia-600 to-indigo-700 ring-8 ring-amber-300/70 shadow-amber-300 animate-thinking-glow'
+            ? 'bg-gradient-to-br from-amber-500 via-fuchsia-600 to-indigo-700 ring-8 ring-amber-400/40 shadow-amber-950/60 animate-thinking-glow'
             : isSpeaking
-            ? 'bg-gradient-to-br from-fuchsia-600 via-rose-600 to-indigo-700 ring-8 ring-fuchsia-300/60 shadow-fuchsia-300 animate-haptic-glow'
+            ? 'bg-gradient-to-br from-fuchsia-600 via-rose-600 to-indigo-700 ring-8 ring-fuchsia-400/40 shadow-fuchsia-950/60 animate-haptic-glow'
             : isLive 
-            ? 'bg-gradient-to-br from-fuchsia-600 via-purple-600 to-indigo-700 ring-8 ring-fuchsia-300/40 shadow-fuchsia-300' 
+            ? 'bg-gradient-to-br from-fuchsia-600 via-purple-600 to-indigo-700 ring-8 ring-fuchsia-400/30 shadow-fuchsia-950/60' 
             : error 
-            ? 'bg-red-50 border-2 border-red-200' 
-            : 'bg-gradient-to-br from-white to-fuchsia-50 border-2 border-fuchsia-200 shadow-fuchsia-100'}`}
+            ? 'bg-rose-950/50 border-2 border-rose-500/40' 
+            : 'bg-gradient-to-br from-[#191D2C] to-[#121420] border-2 border-fuchsia-500/35 shadow-fuchsia-950/40'}`}
         >
           {isLive || isThinking ? (
             isThinking ? (
@@ -540,34 +540,34 @@ export default function LiveAgent({
               <Bot className="w-14 h-14 text-white animate-pulse" />
             )
           ) : error ? (
-            <MicOff className="w-12 h-12 text-red-500" />
+            <MicOff className="w-12 h-12 text-rose-400" />
           ) : (
-            <Bot className="w-14 h-14 text-fuchsia-600" />
+            <Bot className="w-14 h-14 text-fuchsia-400" />
           )}
         </div>
       </div>
 
       <div className="text-center z-10 max-w-md px-4">
-        <span className={`px-3 py-1 font-bold rounded-full text-[11px] uppercase tracking-wider inline-block mb-2
+        <span className={`px-3 py-1 font-bold rounded-full text-[11px] uppercase tracking-wider inline-block mb-2 border
           ${error 
-            ? 'bg-red-100 text-red-700' 
+            ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' 
             : isThinking
-            ? 'bg-amber-100 text-amber-800 border border-amber-200 animate-pulse'
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30 animate-pulse'
             : isSpeaking
-            ? 'bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 animate-pulse'
-            : 'bg-fuchsia-100 text-fuchsia-700'}`}>
+            ? 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/35 animate-pulse'
+            : 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30'}`}>
           {error ? "Notice" : isThinking ? "চিন্তা করছে..." : isSpeaking ? "কথা বলছে..." : subtitle}
         </span>
-        <h3 className="font-serif font-bold text-2xl text-neutral-900 flex items-center justify-center gap-2">
-          {title} <Sparkles className={`w-5 h-5 ${isThinking ? 'text-amber-500 animate-spin' : isLive ? 'text-fuchsia-500 animate-spin' : 'text-amber-500'}`} />
+        <h3 className="font-serif font-bold text-2xl text-white flex items-center justify-center gap-2">
+          {title} <Sparkles className={`w-5 h-5 ${isThinking ? 'text-amber-400 animate-spin' : isLive ? 'text-fuchsia-400 animate-spin' : 'text-amber-400'}`} />
         </h3>
         
         {error ? (
-          <p className="text-red-500 text-sm mt-2 leading-relaxed font-medium">
+          <p className="text-rose-400 text-sm mt-2 leading-relaxed font-medium">
             {error}
           </p>
         ) : (
-          <p className="text-neutral-600 text-sm mt-2 leading-relaxed">
+          <p className="text-zinc-300 text-sm mt-2 leading-relaxed">
             {isConnecting 
               ? statusMessage 
               : isThinking 
@@ -581,23 +581,23 @@ export default function LiveAgent({
 
       {/* Real-time Subtitles / Live Transcript Card */}
       {(userSpeechText || activeSubtitle || isThinking) && (
-        <div className="w-full max-w-md bg-white/90 backdrop-blur-md rounded-2xl p-4 border border-fuchsia-100 shadow-sm space-y-2 text-left z-10">
+        <div className="w-full max-w-md bg-[#141724]/95 backdrop-blur-md rounded-2xl p-4 border border-fuchsia-500/25 shadow-xl space-y-2.5 text-left z-10">
           {userSpeechText && (
-            <div className="flex items-start gap-2 text-xs text-neutral-700">
-              <span className="font-bold text-fuchsia-600 shrink-0">আপনি:</span>
-              <p className="italic bg-neutral-50 px-2 py-1 rounded-lg w-full">{userSpeechText}</p>
+            <div className="flex items-start gap-2 text-xs text-zinc-200">
+              <span className="font-bold text-fuchsia-400 shrink-0">আপনি:</span>
+              <p className="italic bg-white/[0.04] border border-white/[0.06] px-2.5 py-1.5 rounded-lg w-full">{userSpeechText}</p>
             </div>
           )}
           {isThinking && (
-            <div className="flex items-center gap-2 text-xs text-amber-700 bg-amber-50/80 px-2 py-1.5 rounded-lg border border-amber-200 animate-pulse">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600 animate-spin" />
+            <div className="flex items-center gap-2 text-xs text-amber-300 bg-amber-500/10 px-2.5 py-1.5 rounded-lg border border-amber-500/30 animate-pulse">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-spin" />
               <span className="font-semibold">লাইসা উত্তর প্রসেস করছে...</span>
             </div>
           )}
           {activeSubtitle && !isThinking && (
-            <div className="flex items-start gap-2 text-xs text-neutral-900">
-              <span className="font-bold text-indigo-600 shrink-0">{title}:</span>
-              <p className="bg-fuchsia-50/50 px-2 py-1 rounded-lg w-full leading-relaxed font-medium">{activeSubtitle}</p>
+            <div className="flex items-start gap-2 text-xs text-zinc-100">
+              <span className="font-bold text-indigo-400 shrink-0">{title}:</span>
+              <p className="bg-fuchsia-500/10 border border-fuchsia-500/20 px-2.5 py-1.5 rounded-lg w-full leading-relaxed font-medium">{activeSubtitle}</p>
             </div>
           )}
         </div>
@@ -608,16 +608,16 @@ export default function LiveAgent({
         <button
           onClick={toggleLive}
           disabled={isConnecting}
-          className={`relative px-8 py-3.5 rounded-full flex items-center gap-3 font-bold text-sm transition-all shadow-xl
+          className={`relative px-8 py-3.5 rounded-full flex items-center gap-3 font-bold text-sm transition-all shadow-xl cursor-pointer
             ${isThinking
-              ? 'bg-gradient-to-r from-amber-600 via-rose-600 to-indigo-600 text-white animate-thinking-glow shadow-amber-300 ring-4 ring-amber-300/50'
+              ? 'bg-gradient-to-r from-amber-600 via-rose-600 to-indigo-600 text-white animate-thinking-glow shadow-amber-950/60 ring-4 ring-amber-400/30'
               : isSpeaking
-              ? 'bg-gradient-to-r from-rose-600 via-fuchsia-600 to-purple-600 text-white animate-haptic-glow shadow-fuchsia-300 ring-4 ring-fuchsia-300/50'
+              ? 'bg-gradient-to-r from-rose-600 via-fuchsia-600 to-purple-600 text-white animate-haptic-glow shadow-fuchsia-950/60 ring-4 ring-fuchsia-400/30'
               : isLive 
-              ? 'bg-red-600 text-white hover:bg-red-700 shadow-red-200' 
+              ? 'bg-rose-600 text-white hover:bg-rose-500 shadow-rose-950/60' 
               : error 
-                ? 'bg-neutral-900 text-white hover:bg-black' 
-                : 'bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-rose-600 text-white hover:scale-105 shadow-fuchsia-200'}
+                ? 'bg-white text-zinc-950 hover:bg-zinc-200' 
+                : 'bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-rose-600 text-white hover:brightness-110 shadow-fuchsia-950/50'}
             disabled:opacity-50`}
         >
           {isConnecting ? (
@@ -654,8 +654,8 @@ export default function LiveAgent({
         </button>
 
         {isLive && (
-          <div className="flex items-center gap-2 text-emerald-600 text-xs font-bold animate-pulse">
-            <div className="w-2 h-2 bg-emerald-600 rounded-full" />
+          <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold animate-pulse">
+            <div className="w-2 h-2 bg-emerald-400 rounded-full" />
             Live Voice Active • সরাসরি বলুন
           </div>
         )}
@@ -668,7 +668,7 @@ export default function LiveAgent({
 
       {/* Quick Prompt Recommendation Chips */}
       <div className="w-full max-w-md pt-2 z-10">
-        <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-2 text-center">
+        <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2.5 text-center">
           ১-ট্যাপে সরাসরি জানতে পারেন
         </p>
         <div className="flex flex-wrap gap-2 justify-center">
@@ -682,9 +682,9 @@ export default function LiveAgent({
                   sendVoiceQuery(prompt);
                 }
               }}
-              className="text-xs px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-fuchsia-50 hover:text-fuchsia-700 border border-neutral-200 hover:border-fuchsia-200 text-neutral-700 transition-all font-medium flex items-center gap-1.5"
+              className="text-xs px-3 py-1.5 rounded-full bg-[#151824] hover:bg-fuchsia-500/15 hover:text-fuchsia-300 border border-white/10 hover:border-fuchsia-500/40 text-zinc-300 transition-all font-medium flex items-center gap-1.5 cursor-pointer"
             >
-              <MessageSquare className="w-3 h-3 text-fuchsia-500" />
+              <MessageSquare className="w-3 h-3 text-fuchsia-400" />
               {prompt}
             </button>
           ))}

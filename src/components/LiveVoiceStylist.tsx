@@ -6,11 +6,13 @@ import {
 import { INITIAL_PRODUCTS } from "../data/products";
 import { Product } from "../types";
 import { useShop } from "../context/ShopContext";
+import { useLaisa } from "../context/LaisaContext";
 import { Link } from "react-router-dom";
 import VoiceProfileSelector from "./VoiceProfileSelector";
 import { VoiceProfile, getSavedVoiceProfile, findBestVoiceForProfile } from "../lib/voiceProfiles";
 import LaisaVisualizer, { LaisaVisualizerState } from "./LaisaVisualizer";
 import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
+
 
 interface StylistResponse {
   lookTitle: string;
@@ -31,13 +33,12 @@ const VOICE_PROMPT_SUGGESTIONS = [
 
 export default function LiveVoiceStylist() {
   const { addToCart, setSelectedProduct } = useShop();
+  const laisaVoice = useLaisa();
   
   // Text Input & AI Styling State
   const [manualQuery, setManualQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [stylistResult, setStylistResult] = useState<StylistResponse | null>(null);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
   const [activeOccasion, setActiveOccasion] = useState("all");
   const [voiceProfile, setVoiceProfile] = useState<VoiceProfile>(getSavedVoiceProfile);
 
@@ -102,33 +103,6 @@ export default function LiveVoiceStylist() {
     };
   }, []);
 
-  // Voice synthesis speaker configured with chosen Voice Profile
-  const speakAdvice = (text: string) => {
-    if (isMuted || !('speechSynthesis' in window)) return;
-    
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "bn-BD";
-    utterance.rate = voiceProfile.rate;
-    utterance.pitch = voiceProfile.pitch;
-
-    const voices = window.speechSynthesis.getVoices();
-    const bestVoice = findBestVoiceForProfile(voices);
-
-    if (bestVoice) {
-      utterance.voice = bestVoice;
-    }
-
-    utterance.onstart = () => {
-      setIsSpeaking(true);
-      triggerHaptic([15, 30, 15]);
-    };
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    window.speechSynthesis.speak(utterance);
-  };
-
   // Submit Query to AI Stylist Backend
   const askStylist = async (userQuery: string, customOccasion?: string) => {
     if (!userQuery.trim()) return;
@@ -152,8 +126,8 @@ export default function LiveVoiceStylist() {
       const data = await res.json();
       if (data.success) {
         setStylistResult(data);
-        if (!isMuted && data.advice) {
-          speakAdvice(data.advice);
+        if (!laisaVoice.isMuted && data.advice) {
+          laisaVoice.speakText(data.advice, "styling_advice");
         }
       }
     } catch (err) {
@@ -170,27 +144,24 @@ export default function LiveVoiceStylist() {
         colorPalette: ["Navy Blue", "White", "Khaki"],
         productIds: [1, 2]
       });
+      if (!laisaVoice.isMuted) {
+        laisaVoice.speakText("আপনার পছন্দের জন্য আমাদের প্রিমিয়াম চিনো প্যান্ট ও কম্বড কটন টি-শার্ট চমৎকার মানাবে।", "styling_advice");
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleMicToggle = () => {
-    if (isSpeaking) {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      setIsSpeaking(false);
+    if (laisaVoice.isSpeaking) {
+      laisaVoice.stopSpeaking();
       return;
     }
 
     if (isListening) {
       stopListening();
     } else {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      setIsSpeaking(false);
+      laisaVoice.stopSpeaking();
       resetTranscript();
       startListening();
     }
@@ -201,7 +172,7 @@ export default function LiveVoiceStylist() {
     ? "listening"
     : isLoading
     ? "thinking"
-    : isSpeaking
+    : laisaVoice.isSpeaking
     ? "speaking"
     : speechError
     ? "error"
@@ -239,41 +210,33 @@ export default function LiveVoiceStylist() {
             </p>
           </div>
 
-          {/* Voice State Controls */}
           <div className="flex flex-wrap items-center gap-3">
             <VoiceProfileSelector compact={true} onProfileChanged={(p) => setVoiceProfile(p)} />
 
             <button
               onClick={() => {
-                if (isSpeaking) {
-                  window.speechSynthesis.cancel();
-                  setIsSpeaking(false);
+                if (laisaVoice.isSpeaking) {
+                  laisaVoice.stopSpeaking();
                 } else if (stylistResult?.advice) {
-                  speakAdvice(stylistResult.advice);
+                  laisaVoice.speakText(stylistResult.advice, "styling_advice");
                 }
               }}
               className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all backdrop-blur-md ${
-                isSpeaking 
+                laisaVoice.isSpeaking 
                   ? "bg-rose-500/20 border-rose-500/40 text-rose-300 animate-pulse" 
                   : "bg-white/10 border-white/15 text-neutral-300 hover:text-white"
               }`}
             >
-              {isSpeaking ? <Volume2 className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
-              <span>{isSpeaking ? "লাইসা কথা বলছেন..." : "ভয়েস শুনুন"}</span>
+              {laisaVoice.isSpeaking ? <Volume2 className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
+              <span>{laisaVoice.isSpeaking ? "লাইসা কথা বলছেন..." : "ভয়েস শুনুন"}</span>
             </button>
 
             <button
-              onClick={() => {
-                setIsMuted(!isMuted);
-                if (!isMuted && 'speechSynthesis' in window) {
-                  window.speechSynthesis.cancel();
-                  setIsSpeaking(false);
-                }
-              }}
+              onClick={() => laisaVoice.toggleMute()}
               className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-neutral-300 transition-colors"
-              title={isMuted ? "Unmute Voice" : "Mute Voice"}
+              title={laisaVoice.isMuted ? "সাউন্ড চালু করুন" : "সাউন্ড বন্ধ করুন"}
             >
-              {isMuted ? <VolumeX className="w-4 h-4 text-neutral-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+              {laisaVoice.isMuted ? <VolumeX className="w-4 h-4 text-neutral-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
             </button>
           </div>
         </div>
@@ -290,19 +253,11 @@ export default function LiveVoiceStylist() {
             subtitle={stylistResult?.advice ? stylistResult.advice : ""}
             onMicClick={handleMicToggle}
             onStopSpeaking={() => {
-              if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-              }
-              setIsSpeaking(false);
+              laisaVoice.stopSpeaking();
             }}
-            isMuted={isMuted}
+            isMuted={laisaVoice.isMuted}
             onToggleMute={() => {
-              const nextMuted = !isMuted;
-              setIsMuted(nextMuted);
-              if (nextMuted && 'speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                setIsSpeaking(false);
-              }
+              laisaVoice.toggleMute();
             }}
           />
 

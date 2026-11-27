@@ -143,21 +143,53 @@ export const testFirestoreConnection = async () => {
 };
 
 // Firestore helper functions for saving orders and trial logs
-export const saveOrderToFirestore = async (orderData: {
-  userId?: string;
-  userEmail?: string;
-  items: Array<{ title: string; price: string; qty: number }>;
-  total: string;
-}) => {
+export const saveOrderToFirestore = async (order: any) => {
+  const orderId = order.orderId;
   try {
-    const docRef = await addDoc(collection(db, "orders"), {
-      ...orderData,
-      createdAt: serverTimestamp(),
+    await setDoc(doc(db, "orders", orderId), {
+      ...order,
+      timestamp: serverTimestamp(),
     });
-    return docRef.id;
+    return orderId;
   } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, "orders");
+    handleFirestoreError(error, OperationType.WRITE, `orders/${orderId}`);
     throw error;
+  }
+};
+
+export const fetchOrderFromFirestore = async (orderId: string): Promise<any | null> => {
+  try {
+    const docSnap = await getDoc(doc(db, "orders", orderId));
+    if (docSnap.exists()) {
+      return docSnap.data();
+    }
+    return null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `orders/${orderId}`);
+    return null;
+  }
+};
+
+export const subscribeToUserOrders = (userId: string, callback: (orders: any[]) => void) => {
+  if (!userId) return () => {};
+  try {
+    const q = query(
+      collection(db, "orders"),
+      where("userId", "==", userId),
+      orderBy("createdAt", "desc")
+    );
+    return onSnapshot(q, (snapshot) => {
+      const list: any[] = [];
+      snapshot.forEach((doc) => {
+        list.push({ ...doc.data(), id: doc.id });
+      });
+      callback(list);
+    }, (err) => {
+      handleFirestoreError(err, OperationType.GET, "orders");
+    });
+  } catch (e) {
+    console.log("Firestore orders listener fallback:", e);
+    return () => {};
   }
 };
 
@@ -567,4 +599,81 @@ export const deleteAppNotification = async (notificationId: string) => {
 
 
 
+
+
+export const saveWishlistToFirestore = async (userId: string, productIds: number[]) => {
+  if (!userId) return;
+  try {
+    const docRef = doc(db, "wishlists", userId);
+    await setDoc(docRef, {
+      userId,
+      productIds,
+      updatedAt: new Date().toISOString()
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `wishlists/${userId}`);
+  }
+};
+
+export const subscribeToWishlist = (
+  userId: string,
+  callback: (productIds: number[]) => void
+) => {
+  if (!userId) return () => {};
+  try {
+    const docRef = doc(db, "wishlists", userId);
+    return onSnapshot(docRef, (snap) => {
+      if (snap.exists()) {
+        callback(snap.data()?.productIds || []);
+      }
+    }, (err) => {
+      handleFirestoreError(err, OperationType.GET, `wishlists/${userId}`);
+    });
+  } catch (e) {
+    return () => {};
+  }
+};
+
+// ================= PERSONALIZED RECOMMENDATION PROFILE SYNC =================
+export interface FirestoreRecommendationProfile {
+  userId: string;
+  browsingHistory: number[];
+  purchasedHistory: number[];
+  preferredDemographics?: string[];
+  lastActive: string;
+}
+
+export const saveRecommendationProfileToFirestore = async (
+  userId: string,
+  data: Partial<FirestoreRecommendationProfile>
+) => {
+  if (!userId) return;
+  try {
+    const docRef = doc(db, "recommendation_profiles", userId);
+    await setDoc(docRef, {
+      ...data,
+      userId,
+      lastActive: new Date().toISOString()
+    }, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `recommendation_profiles/${userId}`);
+  }
+};
+
+export const fetchRecommendationProfileFromFirestore = async (
+  userId: string
+): Promise<FirestoreRecommendationProfile | null> => {
+  if (!userId) return null;
+  try {
+    const docRef = doc(db, "recommendation_profiles", userId);
+    const snap = await getDoc(docRef);
+    if (snap.exists()) {
+      return snap.data() as FirestoreRecommendationProfile;
+    }
+    return null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `recommendation_profiles/${userId}`);
+    return null;
+  }
+};
 

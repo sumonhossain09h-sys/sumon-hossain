@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { Product, Review, CartItem, ReferralProfile, Referral, RewardRedemption } from "../types";
+import { Product, Review, CartItem, ReferralProfile, Referral, RewardRedemption, ScoredRecommendation } from "../types";
 import { INITIAL_PRODUCTS, INITIAL_REVIEWS } from "../data/products";
 import { INITIAL_REFERRAL_PROFILES, INITIAL_REFERRALS, INITIAL_REDEMPTIONS } from "../data/referrals";
 import { 
@@ -17,10 +17,22 @@ import {
   subscribeToReferralProfiles,
   subscribeToReferrals,
   subscribeToRewardRedemptions,
-  broadcastAppNotification
+  broadcastAppNotification,
+  saveWishlistToFirestore,
+  subscribeToWishlist,
+  saveOrderToFirestore,
+  fetchOrderFromFirestore,
+  subscribeToUserOrders,
+  saveRecommendationProfileToFirestore,
+  fetchRecommendationProfileFromFirestore
 } from "../lib/firebase";
 import { triggerNativeNotification } from "../lib/pushNotifications";
 import { onAuthStateChanged, User } from "firebase/auth";
+import { 
+  generatePersonalizedRecommendations, 
+  RecommendationFilterType, 
+  UserInteractionState 
+} from "../lib/recommendationEngine";
 
 interface AddReviewParams {
   productId: number;
@@ -66,6 +78,13 @@ export interface CheckoutResult {
   customerName: string;
 }
 
+export interface WishlistToast {
+  id: number;
+  title: string;
+  image?: string;
+  action: "added" | "removed" | "cleared";
+}
+
 interface ShopContextType {
   products: Product[];
   reviews: Review[];
@@ -79,8 +98,12 @@ interface ShopContextType {
   logoutUser: () => Promise<void>;
   markAsPurchased: (productId: number) => void;
   toggleWishlist: (productId: number) => void;
+  clearWishlist: () => void;
+  isInWishlist: (productId: number) => boolean;
+  wishlistToast: WishlistToast | null;
+  dismissWishlistToast: () => void;
   addToBrowsingHistory: (productId: number) => void;
-  addToCart: (product: Product, size: string, color: string) => void;
+  addToCart: (product: Product, size: string, color: string, quantity?: number) => void;
   removeFromCart: (cartItemId: string) => void;
   clearCart: () => void;
   addReview: (params: AddReviewParams) => void;
@@ -91,6 +114,10 @@ interface ShopContextType {
   voteHelpful: (reviewId: string) => void;
   getProductRatingStats: (productId: number) => ProductRatingStats;
   getRecommendations: () => Product[];
+  getPersonalizedRecommendations: (filterType?: RecommendationFilterType, limit?: number) => ScoredRecommendation[];
+  recommendationFilter: RecommendationFilterType;
+  setRecommendationFilter: (filter: RecommendationFilterType) => void;
+  resetRecommendationPreferences: () => void;
   isWishlistOpen: boolean;
   setIsWishlistOpen: (open: boolean) => void;
   isCartOpen: boolean;
@@ -125,6 +152,57 @@ interface ShopContextType {
   openSizeGuide: (categoryOrTitle?: string, onSelectSize?: (size: string) => void) => void;
   closeSizeGuide: () => void;
   sizeGuideSelectCallback: ((size: string) => void) | null;
+
+  // Comparison Tool State
+  comparisonList: number[];
+  toggleComparison: (productId: number) => void;
+  clearComparison: () => void;
+  isComparisonModalOpen: boolean;
+  setIsComparisonModalOpen: (open: boolean) => void;
+
+  // Order Tracking
+  trackOrder: (orderId: string) => Promise<{ success: boolean; status?: string; details?: any; message?: string }>;
+  isTrackingOpen: boolean;
+  setIsTrackingOpen: (open: boolean) => void;
+  userOrders: any[];
+}
+
+const WISHLIST_STORAGE_KEY = "swapno_wishlist";
+const VALID_PRODUCT_IDS = new Set(INITIAL_PRODUCTS.map(p => p.id));
+
+function readWishlistFromStorage(): number[] {
+  try {
+    const saved = localStorage.getItem(WISHLIST_STORAGE_KEY);
+    if (!saved) return [];
+    const parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(
+        parsed.filter(
+          (id): id is number =>
+            typeof id === "number" && Number.isFinite(id) && VALID_PRODUCT_IDS.has(id)
+        )
+      )
+    );
+  } catch {
+    return [];
+  }
+}
+
+function writeWishlistToStorage(ids: number[]): void {
+  try {
+    const sanitized = Array.from(
+      new Set(
+        ids.filter(
+          (id): id is number =>
+            typeof id === "number" && Number.isFinite(id) && VALID_PRODUCT_IDS.has(id)
+        )
+      )
+    );
+    localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(sanitized));
+  } catch (err) {
+    console.warn("Unable to persist wishlist to localStorage:", err);
+  }
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
@@ -132,16 +210,20 @@ const ShopContext = createContext<ShopContextType | undefined>(undefined);
 export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [products] = useState<Product[]>(INITIAL_PRODUCTS);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const initialWishlistMergedRef = React.useRef<string | null>(null);
+  const wishlistToastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [wishlistToast, setWishlistToast] = useState<WishlistToast | null>(null);
 
   const [allReviews, setAllReviews] = useState<Review[]>(() => {
-    const saved = localStorage.getItem("swapno_reviews");
-    return saved ? JSON.parse(saved) : INITIAL_REVIEWS;
+    try {
+      const saved = localStorage.getItem("swapno_reviews");
+      return saved ? JSON.parse(saved) : INITIAL_REVIEWS;
+    } catch {
+      return INITIAL_REVIEWS;
+    }
   });
 
-  const [wishlist, setWishlist] = useState<number[]>(() => {
-    const saved = localStorage.getItem("swapno_wishlist");
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [wishlist, setWishlist] = useState<number[]>(() => readWishlistFromStorage());
 
   const [browsingHistory, setBrowsingHistory] = useState<number[]>(() => {
     const saved = localStorage.getItem("swapno_browsing");
@@ -157,6 +239,12 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     const saved = localStorage.getItem("swapno_cart");
     return saved ? JSON.parse(saved) : [];
   });
+
+  const [comparisonList, setComparisonList] = useState<number[]>([]);
+  const [isComparisonModalOpen, setIsComparisonModalOpen] = useState(false);
+  const [isTrackingOpen, setIsTrackingOpen] = useState(false);
+  const [userOrders, setUserOrders] = useState<any[]>([]);
+  const [recommendationFilter, setRecommendationFilter] = useState<RecommendationFilterType>("for_you");
 
   const [helpfulVoted, setHelpfulVoted] = useState<string[]>(() => {
     const saved = localStorage.getItem("swapno_helpful_votes");
@@ -227,6 +315,62 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     return () => unsubscribe();
   }, []);
 
+  // Sync wishlist, orders, and recommendation profile with Firestore for logged-in users
+  useEffect(() => {
+    if (!currentUser) {
+      initialWishlistMergedRef.current = null;
+      setUserOrders([]);
+      return;
+    }
+    const unsubWishlist = subscribeToWishlist(currentUser.uid, (productIds) => {
+      const cleanRemote = Array.from(
+        new Set(
+          (productIds || []).filter(
+            (id): id is number =>
+              typeof id === "number" && Number.isFinite(id) && VALID_PRODUCT_IDS.has(id)
+          )
+        )
+      );
+
+      if (initialWishlistMergedRef.current !== currentUser.uid) {
+        initialWishlistMergedRef.current = currentUser.uid;
+        const localIds = readWishlistFromStorage();
+        const merged = Array.from(new Set([...localIds, ...cleanRemote]));
+        setWishlist(merged);
+        writeWishlistToStorage(merged);
+        if (merged.length !== cleanRemote.length || !merged.every(id => cleanRemote.includes(id))) {
+          saveWishlistToFirestore(currentUser.uid, merged);
+        }
+      } else {
+        setWishlist(cleanRemote);
+        writeWishlistToStorage(cleanRemote);
+      }
+    });
+    
+    const unsubOrders = subscribeToUserOrders(currentUser.uid, (orders) => {
+      setUserOrders(orders);
+    });
+
+    // Fetch and merge recommendation profile from Firestore
+    fetchRecommendationProfileFromFirestore(currentUser.uid).then((profile) => {
+      if (profile) {
+        if (profile.browsingHistory && profile.browsingHistory.length > 0) {
+          setBrowsingHistory(prev => Array.from(new Set([...profile.browsingHistory, ...prev])).slice(0, 15));
+        }
+        if (profile.purchasedHistory && profile.purchasedHistory.length > 0) {
+          setPurchasedHistory(prev => Array.from(new Set([...profile.purchasedHistory, ...prev])));
+        }
+      }
+    }).catch(err => {
+      console.warn("Recommendation profile sync notice:", err);
+    });
+
+    return () => {
+      unsubWishlist();
+      unsubOrders();
+    };
+  }, [currentUser]);
+
   // Synchronize with Firestore real-time collection
   useEffect(() => {
     const unsubscribe = subscribeToFirestoreReviews((remoteReviews) => {
@@ -286,8 +430,19 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("swapno_wishlist", JSON.stringify(wishlist));
+    writeWishlistToStorage(wishlist);
   }, [wishlist]);
+
+  // Cross-tab localStorage sync for wishlist
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === WISHLIST_STORAGE_KEY) {
+        setWishlist(readWishlistFromStorage());
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
 
   useEffect(() => {
     localStorage.setItem("swapno_browsing", JSON.stringify(browsingHistory));
@@ -385,29 +540,103 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   // Approved reviews for regular customer view
   const reviews = allReviews.filter(r => r.status === "approved");
 
+  const dismissWishlistToast = () => {
+    if (wishlistToastTimerRef.current) {
+      clearTimeout(wishlistToastTimerRef.current);
+      wishlistToastTimerRef.current = null;
+    }
+    setWishlistToast(null);
+  };
+
+  const triggerWishlistToast = (toast: WishlistToast) => {
+    if (wishlistToastTimerRef.current) {
+      clearTimeout(wishlistToastTimerRef.current);
+    }
+    setWishlistToast(toast);
+    wishlistToastTimerRef.current = setTimeout(() => {
+      setWishlistToast(null);
+      wishlistToastTimerRef.current = null;
+    }, 3200);
+  };
+
+  const isInWishlist = (productId: number) => wishlist.includes(productId);
+
   const toggleWishlist = (productId: number) => {
-    setWishlist(prev => 
-      prev.includes(productId) ? prev.filter(id => id !== productId) : [...prev, productId]
-    );
+    if (!VALID_PRODUCT_IDS.has(productId)) return;
+    const targetProduct = products.find(p => p.id === productId);
+    const alreadySaved = wishlist.includes(productId);
+
+    setWishlist(prev => {
+      const exists = prev.includes(productId);
+      const newList = exists
+        ? prev.filter(id => id !== productId)
+        : [productId, ...prev];
+      writeWishlistToStorage(newList);
+      if (currentUser?.uid) {
+        saveWishlistToFirestore(currentUser.uid, newList);
+      }
+      return newList;
+    });
+
+    if (targetProduct) {
+      triggerWishlistToast({
+        id: productId,
+        title: targetProduct.title,
+        image: targetProduct.image,
+        action: alreadySaved ? "removed" : "added"
+      });
+    }
+  };
+
+  const clearWishlist = () => {
+    setWishlist([]);
+    writeWishlistToStorage([]);
+    if (currentUser?.uid) {
+      saveWishlistToFirestore(currentUser.uid, []);
+    }
+    triggerWishlistToast({
+      id: 0,
+      title: "পছন্দের তালিকা খালি করা হয়েছে",
+      action: "cleared"
+    });
   };
 
   const addToBrowsingHistory = (productId: number) => {
     setBrowsingHistory(prev => {
       const filtered = prev.filter(id => id !== productId);
-      return [productId, ...filtered].slice(0, 10);
+      const updated = [productId, ...filtered].slice(0, 15);
+      localStorage.setItem("swapno_browsing", JSON.stringify(updated));
+      if (currentUser?.uid) {
+        saveRecommendationProfileToFirestore(currentUser.uid, { browsingHistory: updated });
+      }
+      return updated;
     });
   };
 
-  const addToCart = (product: Product, size: string, color: string) => {
+  const resetRecommendationPreferences = () => {
+    setBrowsingHistory([]);
+    localStorage.removeItem("swapno_browsing");
+    setRecommendationFilter("for_you");
+    if (currentUser?.uid) {
+      saveRecommendationProfileToFirestore(currentUser.uid, { browsingHistory: [] });
+    }
+  };
+
+  const addToCart = (product: Product, size: string, color: string, quantity: number = 1) => {
+    const qty = Math.max(1, quantity);
     const cartItemId = `${product.id}-${size}-${color}`;
     setCart(prev => {
       const existing = prev.find(item => item.id === cartItemId);
       if (existing) {
-        return prev.map(item => item.id === cartItemId ? { ...item, quantity: item.quantity + 1 } : item);
+        return prev.map(item => item.id === cartItemId ? { ...item, quantity: item.quantity + qty } : item);
       }
-      return [...prev, { id: cartItemId, product, size, color, quantity: 1 }];
+      return [...prev, { id: cartItemId, product, size, color, quantity: qty }];
     });
-    setPurchasedHistory(prev => Array.from(new Set([product.id, ...prev])));
+    setPurchasedHistory(prev => {
+      const updated = Array.from(new Set([product.id, ...prev]));
+      localStorage.setItem("swapno_purchased", JSON.stringify(updated));
+      return updated;
+    });
   };
 
   const removeFromCart = (cartItemId: string) => {
@@ -433,7 +662,14 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   };
 
   const markAsPurchased = (productId: number) => {
-    setPurchasedHistory(prev => Array.from(new Set([productId, ...prev])));
+    setPurchasedHistory(prev => {
+      const updated = Array.from(new Set([productId, ...prev]));
+      localStorage.setItem("swapno_purchased", JSON.stringify(updated));
+      if (currentUser?.uid) {
+        saveRecommendationProfileToFirestore(currentUser.uid, { purchasedHistory: updated });
+      }
+      return updated;
+    });
   };
 
   const addReview = (params: AddReviewParams) => {
@@ -573,38 +809,22 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     };
   };
 
-  // Personalized Recommendation Engine
+  // Hybrid Personalized Recommendation Engine
+  const getPersonalizedRecommendations = (
+    filterType: RecommendationFilterType = recommendationFilter,
+    limit: number = 8
+  ): ScoredRecommendation[] => {
+    const interactionState: UserInteractionState = {
+      browsingHistory,
+      purchasedHistory,
+      wishlist,
+      cartItemIds: cart.map(item => item.product.id)
+    };
+    return generatePersonalizedRecommendations(interactionState, products, filterType, limit);
+  };
+
   const getRecommendations = (): Product[] => {
-    // Collect categories and tags from browsing history and purchases
-    const interactedIds = Array.from(new Set([...browsingHistory, ...purchasedHistory]));
-    const interactedProducts = products.filter(p => interactedIds.includes(p.id));
-    
-    const favoriteCategories: Record<string, number> = {};
-    const favoriteTags: Record<string, number> = {};
-
-    interactedProducts.forEach(p => {
-      favoriteCategories[p.category] = (favoriteCategories[p.category] || 0) + 2;
-      p.tags.forEach(t => {
-        favoriteTags[t] = (favoriteTags[t] || 0) + 1;
-      });
-    });
-
-    // Score all products
-    const scored = products.map(p => {
-      let score = p.rating * 2; // base score on rating
-      if (favoriteCategories[p.category]) {
-        score += favoriteCategories[p.category] * 3;
-      }
-      p.tags.forEach(t => {
-        if (favoriteTags[t]) score += favoriteTags[t] * 1.5;
-      });
-      // boost if in wishlist
-      if (wishlist.includes(p.id)) score += 5;
-      return { product: p, score };
-    });
-
-    scored.sort((a, b) => b.score - a.score);
-    return scored.map(s => s.product);
+    return getPersonalizedRecommendations(recommendationFilter, 8).map(r => r.product);
   };
 
   // Referral Code Application Logic
@@ -711,6 +931,34 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     const finalTotal = Math.max(0, subtotal - referralDiscount + deliveryFee - rewardsUsed);
     const orderId = `ORD-SK-${Math.floor(1000 + Math.random() * 9000)}`;
     const today = new Date().toISOString().split("T")[0];
+    const nowISO = new Date().toISOString();
+
+    // Prepare full order object for Firestore
+    const orderData = {
+      orderId,
+      userId: currentUser?.uid || "guest",
+      userEmail: customerDetails.email || `${customerDetails.phone}@customer.com`,
+      customerDetails,
+      total: `৳${finalTotal}`,
+      numericTotal: finalTotal,
+      status: "pending",
+      statusBengali: "অর্ডার গ্রহণ করা হয়েছে",
+      lastLocation: "Redbird International Warehouse",
+      estimatedDelivery: "৩-৫ কার্যদিবস",
+      trackingHistory: [
+        {
+          status: "pending",
+          statusBengali: "অর্ডার গ্রহণ করা হয়েছে",
+          timestamp: nowISO,
+          location: "সিস্টেম",
+          message: "আপনার অর্ডারটি সফলভাবে সিস্টেমে গ্রহণ করা হয়েছে।"
+        }
+      ],
+      createdAt: nowISO
+    };
+
+    // Save Order to Firestore
+    await saveOrderToFirestore(orderData);
 
     let rewardEarnedByReferrer = 0;
 
@@ -819,6 +1067,68 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     };
   };
 
+  const toggleComparison = (productId: number) => {
+    setComparisonList(prev => {
+      if (prev.includes(productId)) {
+        return prev.filter(id => id !== productId);
+      }
+      if (prev.length >= 3) {
+        return prev; // Limit to 3 items
+      }
+      return [...prev, productId];
+    });
+  };
+
+  const clearComparison = () => setComparisonList([]);
+
+  const trackOrder = async (orderId: string) => {
+    if (!orderId) return { success: false, message: "অনুগ্রহ করে একটি অর্ডার আইডি প্রদান করুন।" };
+    
+    try {
+      const order = await fetchOrderFromFirestore(orderId);
+      
+      if (order) {
+        return {
+          success: true,
+          status: order.statusBengali || order.status,
+          details: {
+            lastUpdate: order.createdAt ? new Date(order.createdAt).toLocaleDateString() : "N/A",
+            estimate: order.estimatedDelivery || "শীঘ্রই জানানো হবে",
+            location: order.lastLocation || "প্রসেসিং হচ্ছে",
+            history: order.trackingHistory || []
+          }
+        };
+      }
+      
+      // Fallback for demo IDs (legacy mock)
+      if (orderId.toUpperCase().startsWith("SW-")) {
+        const statuses = ["প্যাকেজিং হচ্ছে", "শিপমেন্টের জন্য প্রস্তুত", "ডেলিভারি পার্টনারের কাছে হস্তান্তরিত", "ডেলিভারি পথে আছে", "ডেলিভারি সম্পন্ন"];
+        const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+        return {
+          success: true,
+          status: randomStatus,
+          details: {
+            lastUpdate: new Date().toLocaleDateString(),
+            estimate: "২-৩ দিনের মধ্যে পৌঁছে যাবে",
+            location: "রেডবার্ড ইন্টারন্যাশনাল ওয়ারহাউস",
+            history: [
+              { statusBengali: "অর্ডার গ্রহণ করা হয়েছে", timestamp: new Date().toISOString(), location: "সিস্টেম" },
+              { statusBengali: randomStatus, timestamp: new Date().toISOString(), location: "রেডবার্ড ইন্টারন্যাশনাল ওয়ারহাউস" }
+            ]
+          }
+        };
+      }
+      
+      return {
+        success: false,
+        message: "দুঃখিত! এই অর্ডার আইডিটি খুঁজে পাওয়া যায়নি।"
+      };
+    } catch (error) {
+      console.error("Order tracking error:", error);
+      return { success: false, message: "অর্ডার ট্র্যাকিং করার সময় একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।" };
+    }
+  };
+
   return (
     <ShopContext.Provider value={{
       products,
@@ -833,6 +1143,10 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       logoutUser,
       markAsPurchased,
       toggleWishlist,
+      clearWishlist,
+      isInWishlist,
+      wishlistToast,
+      dismissWishlistToast,
       addToBrowsingHistory,
       addToCart,
       removeFromCart,
@@ -845,6 +1159,10 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       voteHelpful,
       getProductRatingStats,
       getRecommendations,
+      getPersonalizedRecommendations,
+      recommendationFilter,
+      setRecommendationFilter,
+      resetRecommendationPreferences,
       isWishlistOpen,
       setIsWishlistOpen,
       isCartOpen,
@@ -878,7 +1196,20 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       setSizeGuideCategory,
       openSizeGuide,
       closeSizeGuide,
-      sizeGuideSelectCallback
+      sizeGuideSelectCallback,
+
+      // Comparison Tool
+      comparisonList,
+      toggleComparison,
+      clearComparison,
+      isComparisonModalOpen,
+      setIsComparisonModalOpen,
+
+      // Order Tracking
+      trackOrder,
+      isTrackingOpen,
+      setIsTrackingOpen,
+      userOrders
     }}>
       {children}
     </ShopContext.Provider>
